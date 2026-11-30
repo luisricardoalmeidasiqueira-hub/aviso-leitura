@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aviso de Leitura</title>
+<style>
+:root{--bg:#f4f6fa;--card:#fff;--tx:#1b2430;--mut:#667085;--pri:#0a7d3c;--bd:#d9dee7;--fest:#fff3d6;--festtx:#7a4b00;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151c;--card:#1a212b;--tx:#eef1f5;--mut:#9aa6b6;--pri:#2fbf6a;--bd:#2c3644;--fest:#3a2e12;--festtx:#ffd98a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10151c;--card:#1a212b;--tx:#eef1f5;--mut:#9aa6b6;--pri:#2fbf6a;--bd:#2c3644;--fest:#3a2e12;--festtx:#ffd98a;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:var(--pri);color:#fff}
+header h1{font-size:18px;margin:0}
+#upd{border:0;border-radius:20px;padding:8px 12px;font-size:14px;background:rgba(255,255,255,.22);color:#fff;font-weight:600}
+main{max-width:520px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
+#fest{display:none;background:var(--fest);color:var(--festtx);text-align:center;font-weight:700;font-size:18px;border-color:transparent}
+#sauda{font-size:22px;font-weight:700;margin:0 0 4px}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input[type=text],input[type=date],textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+textarea{min-height:80px;resize:vertical}
+.btn{display:block;width:100%;padding:13px;border:0;border-radius:12px;font-size:16px;font-weight:700;margin-top:10px;background:var(--pri);color:#fff}
+.btn.sec{background:transparent;color:var(--pri);border:2px solid var(--pri)}
+#prev{display:none;width:100%;border-radius:12px;margin-top:10px;max-height:320px;object-fit:contain;background:var(--bg)}
+#msg{white-space:pre-wrap;background:var(--bg);border:1px dashed var(--bd);border-radius:10px;padding:12px}
+#st{text-align:center;color:var(--mut);font-size:14px;min-height:20px}
+.cli{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--bd)}
+.cli small{color:var(--mut)}
+.acoes{display:flex;gap:6px}
+.acoes button,.acoes a{text-decoration:none;border:1px solid var(--bd);background:var(--bg);border-radius:10px;font-size:18px;padding:8px 10px;color:var(--tx)}
+</style>
+</head>
+<body>
+<header><h1>⚡ Aviso de Leitura</h1><button id="upd" onclick="atualizar()">🔄 v1.0</button></header>
+<main>
+<div id="fest" class="card">🎄 Boas festas e Feliz Ano Novo! 🎆</div>
+
+<div class="card">
+<p id="sauda"></p>
+<div id="hoje" style="color:var(--mut);font-size:14px"></div>
+</div>
+
+<div class="card" id="hojeBox"></div>
+
+<div class="card">
+<label for="nome">Nome do cliente (opcional)</label>
+<input type="text" id="nome" placeholder="Ex.: Maria" oninput="gerar()">
+<label for="fone">WhatsApp do cliente (DDD + número)</label>
+<input type="text" id="fone" inputmode="tel" placeholder="Ex.: 19 99999-9999" oninput="atualizaWa()">
+<label for="data">Data da leitura</label>
+<input type="date" id="data" oninput="mudouData()">
+<label for="aviso">Aviso</label>
+<textarea id="aviso" oninput="gerar()">Passando para avisar que a leitura da sua conta de luz será realizada {data}. Por favor, envie a foto da leitura.</textarea>
+
+<button class="btn sec" onclick="document.getElementById('foto').click()">📷 Anexar foto</button>
+<input type="file" id="foto" accept="image/*" hidden onchange="fotoSel(this)">
+<img id="prev" alt="Foto anexada">
+<button class="btn" onclick="salvarCli()">➕ Salvar na lista</button>
+</div>
+
+<div class="card">
+<label>Mensagem pronta</label>
+<div id="msg"></div>
+<button class="btn" onclick="compartilhar()">📤 Enviar / Compartilhar</button>
+<button class="btn sec" onclick="copiar()">📋 Copiar texto</button>
+<a class="btn sec" id="wa" href="#" onclick="if(arq)st('Anexe a foto no WhatsApp.')" style="text-align:center;text-decoration:none">💬 Abrir no WhatsApp do cliente</a>
+<a id="wa2" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:8px;font-size:14px;color:var(--pri)">Se não abrir, toque aqui</a>
+<p id="st"></p>
+</div>
+<div class="card">
+<label>📋 Lista de clientes</label>
+<div id="listaBox"></div>
+<button class="btn sec" onclick="reagendarPassados()">🔁 Passar quem já foi para o próximo mês</button>
+<small style="color:var(--mut)">💬 enviar · 🔁 próximo mês · 🗑 excluir</small>
+</div>
+</main>
+
+<script>
+var arq=null,ultData='';
+var dias=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+function $(i){return document.getElementById(i)}
+function saudacao(){var h=new Date().getHours();return h<12?'Bom dia':(h<18?'Boa tarde':'Boa noite')}
+function iso(d){var m=('0'+(d.getMonth()+1)).slice(-2),dd=('0'+d.getDate()).slice(-2);return d.getFullYear()+'-'+m+'-'+dd}
+function textoData(v){
+  var p=v.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);
+  var t=new Date();t.setHours(0,0,0,0);
+  var dif=Math.round((d-t)/86400000);
+  var c=('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2);
+  if(dif===1)return 'amanhã ('+dias[d.getDay()]+', '+c+')';
+  if(dif===0)return 'hoje ('+dias[d.getDay()]+', '+c+')';
+  return 'em '+dias[d.getDay()]+', '+c;
+}
+function gerar(){
+  var nome=$('nome').value.trim();
+  var td=textoData($('data').value||iso(new Date()));
+  var av=$('aviso').value;
+  var corpo=av.trim();
+  var m=saudacao()+(nome?', '+nome:'')+'! '+corpo;
+  if(new Date().getMonth()===11)m+='\n\n🎄 Boas festas e Feliz Ano Novo! 🎆';
+  $('msg').textContent=m;
+  try{localStorage.setItem('avisoleitura_texto_v1',$('aviso').value.split(ultData).join('{data}'))}catch(e){}
+  atualizaWa();
+}
+function fotoSel(inp){
+  var f=inp.files&&inp.files[0];if(!f)return;
+  arq=f;var r=new FileReader();
+  r.onload=function(){$('prev').src=r.result;$('prev').style.display='block'};
+  r.readAsDataURL(f);
+}
+function st(t){$('st').textContent=t;setTimeout(function(){$('st').textContent=''},3500)}
+async function compartilhar(){
+  var txt=$('msg').textContent;
+  try{
+    if(arq&&navigator.canShare&&navigator.canShare({files:[arq]})){
+      await navigator.share({files:[arq],text:txt});return;
+    }
+    if(navigator.share){await navigator.share({text:txt});
+      if(arq)st('Para enviar a foto junto, anexe-a no WhatsApp.');return}
+  }catch(e){if(e&&e.name==='AbortError')return}
+  copiar();
+}
+function copiar(){
+  var txt=$('msg').textContent;
+  var ok=function(){st('Texto copiado!')},ruim=function(){
+    var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,99999);
+    var r=false;try{r=document.execCommand('copy')}catch(e){}
+    document.body.removeChild(ta);if(r)ok();else st('Segure o dedo na mensagem pronta e toque em Copiar.');
+  };
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(txt).then(ok,ruim);else ruim();
+}
+function numero(){var d=($('fone').value||'').replace(/\D/g,'');if(d.length===10||d.length===11)d='55'+d;return d.length>=12?d:''}
+function whats(){var n=numero();
+  if($('fone').value.trim()&&!n){st('Confira o número: use DDD + telefone.');return}
+  window.open('https://wa.me/'+n+'?text='+encodeURIComponent($('msg').textContent),'_blank');
+  if(arq)st('Anexe a foto na conversa do WhatsApp.')}
+function atualizar(){location.reload()}
+function atualizaWa(){var n=numero(),t=encodeURIComponent($('msg').textContent);
+  $('wa').href='whatsapp://send?'+(n?'phone='+n+'&':'')+'text='+t;
+  $('wa2').href='https://wa.me/'+n+'?text='+t}
+function waUrl(c){var n=limpa(c.fone);return 'whatsapp://send?'+(n?'phone='+n+'&':'')+'text='+encodeURIComponent(msgCli(c))}
+function marcar(id){var l=carregar(),c=acha(l,id);if(!c)return;c.env=c.data;gravar(l);setTimeout(lista,400)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function dif(v){var p=v.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]),t=new Date();t.setHours(0,0,0,0);return Math.round((d-t)/86400000)}
+function br(v){var p=v.split('-');return p[2]+'/'+p[1]}
+function carregar(){try{return JSON.parse(localStorage.getItem('avisoleitura_clientes_v1')||'[]')}catch(e){return []}}
+function gravar(l){try{localStorage.setItem('avisoleitura_clientes_v1',JSON.stringify(l))}catch(e){st('Não foi possível salvar neste navegador.')}}
+function limpa(f){var d=(f||'').replace(/\D/g,'');if(d.length===10||d.length===11)d='55'+d;return d.length>=12?d:''}
+function pend(c){var d=dif(c.data);return c.env!==c.data&&d>=0&&d<=1}
+function acha(l,id){return l.filter(function(x){return x.id===id})[0]}
+function salvarCli(){
+  var n=$('nome').value.trim(),f=$('fone').value.trim();
+  if(!n&&!f){st('Preencha o nome ou o WhatsApp.');return}
+  if(f&&!limpa(f)){st('Confira o número: use DDD + telefone.');return}
+  var l=carregar();l.push({id:Date.now(),nome:n,fone:f,data:$('data').value,env:''});
+  gravar(l);$('nome').value='';$('fone').value='';gerar();lista();st('Cliente salvo na lista!');
+}
+function msgCli(c){
+  var t=ultData?$('aviso').value.split(ultData).join('{data}'):$('aviso').value;
+  var m=saudacao()+(c.nome?', '+c.nome:'')+'! '+t.split('{data}').join(textoData(c.data)).trim();
+  if(new Date().getMonth()===11)m+='\n\n'+$('fest').textContent;
+  return m;
+}
+function enviarCli(id){
+  var l=carregar(),c=acha(l,id);if(!c)return;
+  window.open('https://wa.me/'+limpa(c.fone)+'?text='+encodeURIComponent(msgCli(c)),'_blank');
+  c.env=c.data;gravar(l);lista();
+}
+function enviarProximo(){var p=carregar().filter(pend)[0];if(p)enviarCli(p.id)}
+function avancar(c){
+  var p=c.data.split('-'),y=+p[0],m=+p[1],dd=+p[2],last=new Date(y,m+1,0).getDate();
+  c.data=iso(new Date(y,m,Math.min(dd,last)));c.env='';
+}
+function maisUmMes(id){var l=carregar(),c=acha(l,id);if(!c)return;avancar(c);gravar(l);lista()}
+function reagendarPassados(){
+  var l=carregar(),n=0;
+  l.forEach(function(c){while(dif(c.data)<0){avancar(c);n++}});
+  gravar(l);lista();st(n?'Clientes passados para o próximo mês.':'Ninguém para passar ainda.');
+}
+function excluirCli(id){if(!confirm('Excluir este cliente da lista?'))return;gravar(carregar().filter(function(x){return x.id!==id}));lista()}
+function lista(){
+  var l=carregar().sort(function(a,b){return a.data<b.data?-1:1}),hj=l.filter(pend),h=$('hojeBox');
+  h.innerHTML=hj.length?'<b>📣 '+hj.length+' aviso(s) para enviar hoje</b><a class="btn" style="text-align:center;text-decoration:none" href="'+waUrl(hj[0])+'" onclick="marcar('+hj[0].id+')">▶ Enviar o próximo</a>':'<b>✅ Nenhum aviso pendente para hoje</b>';
+  var s='';
+  l.forEach(function(c){
+    var d=dif(c.data),tag=c.env===c.data?'✓ enviado':(pend(c)?'⏰ enviar hoje':(d<0?'já passou':'em '+d+' dias'));
+    s+='<div class="cli"><div><b>'+esc(c.nome||c.fone)+'</b><br><small>'+esc(c.fone)+' · leitura '+br(c.data)+' · '+tag+'</small></div><div class="acoes"><a href="'+waUrl(c)+'" onclick="marcar('+c.id+')">💬</a><button onclick="maisUmMes('+c.id+')">🔁</button><button onclick="excluirCli('+c.id+')">🗑</button></div></div>';
+  });
+  $('listaBox').innerHTML=s||'<small>Nenhum cliente salvo ainda.</small>';
+}
+function mudouData(){
+  var novo=textoData($('data').value||iso(new Date())),a=$('aviso');
+  if(ultData&&a.value.indexOf(ultData)>-1)a.value=a.value.split(ultData).join(novo);
+  else a.value=a.value.trim()+' Leitura: '+novo+'.';
+  ultData=novo;gerar();
+}
+function init(){
+  var d=new Date();
+  $('sauda').textContent=saudacao()+'! 👋';
+  $('hoje').textContent='Hoje é '+dias[d.getDay()]+', '+('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();
+  if(d.getMonth()===11)$('fest').style.display='block';
+  var am=new Date();am.setDate(am.getDate()+1);$('data').value=iso(am);
+  ultData=textoData($('data').value);
+  var base=$('aviso').value;
+  try{var s=localStorage.getItem('avisoleitura_texto_v1');if(s)base=s}catch(e){}
+  $('aviso').value=base.split('{data}').join(ultData);
+  gerar();
+  lista();
+}
+init();
+</script>
+</body>
+</html>
