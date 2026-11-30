@@ -34,6 +34,7 @@ textarea{min-height:80px;resize:vertical}
 .et{border:1px solid var(--bd);border-radius:12px;padding:10px;margin-bottom:10px}
 .eh{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
 .eh small{flex:1}
+.eh input{flex:1;min-width:130px;width:auto}
 </style>
 <link rel="apple-touch-icon" href="icone.png">
 <link rel="icon" href="icone.png">
@@ -184,6 +185,7 @@ function salvarCli(){
   var cs=lerK(KC);cs.push({id:Date.now()+1,nome:n,fone:f,eid:e.id,env:''});gravarK(KC,cs);
   $('nome').value='';$('fone').value='';gerar();lista();st('Cliente salvo na etapa '+e.nome+'!');
 }
+function setDataEtapa(id,v){var es=lerK(KE);es.forEach(function(e){if(e.id===id)e.data=v});gravarK(KE,es);lista()}
 function mesEtapa(id){var es=lerK(KE);es.forEach(function(e){if(e.id===id&&e.data)e.data=mais(e.data)});gravarK(KE,es);lista()}
 function reagendarPassados(){
   var es=lerK(KE),n=0;
@@ -200,7 +202,7 @@ function lista(){
   var s='';
   es.forEach(function(e){
     var tag=!e.data?'sem data':(dif(e.data)<0?'já passou, toque em 🔁':'leitura '+br(e.data));
-    s+='<div class="et"><div class="eh"><b>Etapa '+esc(e.nome)+'</b><small>'+tag+'</small><div class="acoes"><button onclick="mesEtapa('+e.id+')">🔁</button><button onclick="excluirEtapa('+e.id+')">🗑</button></div></div>';
+    s+='<div class="et"><div class="eh"><b>Etapa '+esc(e.nome)+'</b><input type="date" value="'+(e.data||'')+'" onchange="setDataEtapa('+e.id+',this.value)"><div class="acoes"><button onclick="mesEtapa('+e.id+')">🔁</button><button onclick="excluirEtapa('+e.id+')">🗑</button></div></div>'+(e.data&&dif(e.data)<0?'<small>Já passou, toque em 🔁 para o próximo mês</small>':'');
     cs.filter(function(c){return c.eid===e.id}).forEach(function(c){var ok=e.data&&c.env===e.data;
       s+='<div class="cli"><div><b>'+esc(c.nome||c.fone)+'</b><br><small>'+esc(c.fone)+(ok?' · ✓ enviado':'')+'</small></div><div class="acoes"><a href="'+waUrl(c,e)+'" onclick="marcar('+c.id+')">💬</a><button onclick="excluirCli('+c.id+')">🗑</button></div></div>'});
     s+='</div>';
