@@ -4,11 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Aviso de Leitura</title>
-<link rel="apple-touch-icon" href="icone.png">
-<link rel="icon" href="icone.png">
-<meta name="apple-mobile-web-app-title" content="Aviso de Leitura">
 <style>
-:root{--bg:#f4f6fa;--card:#fff;--tx:#1b2430;--mut:#667085;--pri:#0a7d3c;--bd:#d9dee7;--fest:#fff3d6;--festtx:#7a4b00;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#f4f6fa;--card:#fff;--tx:#1b2430;--mut:#667085;--pri:#0a7d3c;--bd:#d9dee7;--fest:#fff3d6;--festtx:#7a4b00;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151c;--card:#1a212b;--tx:#eef1f5;--mut:#9aa6b6;--pri:#2fbf6a;--bd:#2c3644;--fest:#3a2e12;--festtx:#ffd98a;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#10151c;--card:#1a212b;--tx:#eef1f5;--mut:#9aa6b6;--pri:#2fbf6a;--bd:#2c3644;--fest:#3a2e12;--festtx:#ffd98a;color-scheme:dark}
 *{box-sizing:border-box}
@@ -19,137 +17,216 @@ header h1{font-size:18px;margin:0}
 #upd{border:0;border-radius:20px;padding:8px 12px;font-size:14px;background:rgba(255,255,255,.22);color:#fff;font-weight:600}
 main{max-width:520px;margin:0 auto;padding:14px}
 .card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px}
-h2{font-size:16px;margin:0 0 8px}
 #fest{display:none;background:var(--fest);color:var(--festtx);text-align:center;font-weight:700;font-size:18px;border-color:transparent}
 #sauda{font-size:22px;font-weight:700;margin:0 0 4px}
 label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
-input,textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
-textarea{min-height:80px}
-.btn{display:block;width:100%;padding:13px;border:0;border-radius:12px;font-size:16px;font-weight:700;margin-top:10px;background:var(--pri);color:#fff;text-align:center;text-decoration:none}
+input[type=text],input[type=date],textarea{width:100%;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+textarea{min-height:80px;resize:vertical}
+.btn{display:block;width:100%;padding:13px;border:0;border-radius:12px;font-size:16px;font-weight:700;margin-top:10px;background:var(--pri);color:#fff}
 .btn.sec{background:transparent;color:var(--pri);border:2px solid var(--pri)}
-.cli{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--bd)}
-small,.mut{color:var(--mut)}
-.ok{background:var(--pri);color:#fff;text-decoration:none;border-radius:10px;padding:10px 14px;font-weight:700;white-space:nowrap}
-.acoes{display:flex;gap:6px}
-.acoes button,.acoes a,.eh button{text-decoration:none;border:1px solid var(--bd);background:var(--bg);border-radius:10px;font-size:18px;padding:8px 10px;color:var(--tx)}
-.et{border:1px solid var(--bd);border-radius:12px;padding:10px;margin-bottom:10px}
-.eh{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.eh input{flex:1;min-width:130px;width:auto}
-#prev{white-space:pre-wrap;background:var(--bg);border:1px dashed var(--bd);border-radius:10px;padding:12px;margin-top:8px}
+#prev{display:none;width:100%;border-radius:12px;margin-top:10px;max-height:320px;object-fit:contain;background:var(--bg)}
+#msg{white-space:pre-wrap;background:var(--bg);border:1px dashed var(--bd);border-radius:10px;padding:12px}
 #st{text-align:center;color:var(--mut);font-size:14px;min-height:20px}
+.cli{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--bd)}
+.cli small{color:var(--mut)}
+.acoes{display:flex;gap:6px}
+.acoes button,.acoes a{text-decoration:none;border:1px solid var(--bd);background:var(--bg);border-radius:10px;font-size:18px;padding:8px 10px;color:var(--tx)}
+.et{border:1px solid var(--bd);border-radius:12px;padding:10px;margin-bottom:10px}
+.eh{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.eh small{flex:1}
 </style>
+<link rel="apple-touch-icon" href="icone.png">
+<link rel="icon" href="icone.png">
+<meta name="apple-mobile-web-app-title" content="Aviso de Leitura">
 </head>
 <body>
-<header><h1>⚡ Aviso de Leitura</h1><button id="upd" onclick="location.reload()">🔄 v1.1</button></header>
+<header><h1>⚡ Aviso de Leitura</h1><button id="upd" onclick="atualizar()">🔄 v1.1</button></header>
 <main>
 <div id="fest" class="card">🎄 Boas festas e Feliz Ano Novo! 🎆</div>
-<div class="card"><p id="sauda"></p><div id="hoje" class="mut" style="font-size:14px"></div></div>
+
+<div class="card">
+<p id="sauda"></p>
+<div id="hoje" style="color:var(--mut);font-size:14px"></div>
+</div>
 
 <div class="card" id="hojeBox"></div>
 
 <div class="card">
-<h2>➕ Cadastrar cliente</h2>
-<label for="nome">Nome do cliente</label>
-<input id="nome" placeholder="Ex.: Maria">
-<label for="fone">WhatsApp (DDD + número)</label>
-<input id="fone" inputmode="tel" placeholder="Ex.: 19 99999-9999">
+<label for="nome">Nome do cliente (opcional)</label>
+<input type="text" id="nome" placeholder="Ex.: Maria" oninput="gerar()">
+<label for="fone">WhatsApp do cliente (DDD + número)</label>
+<input type="text" id="fone" inputmode="tel" placeholder="Ex.: 19 99999-9999" oninput="atualizaWa()">
 <label for="etapa">Etapa</label>
-<input id="etapa" list="listaEt" placeholder="Ex.: 1">
+<input type="text" id="etapa" list="listaEt" placeholder="Ex.: 1" oninput="etapaDigitou()">
 <datalist id="listaEt"></datalist>
-<button class="btn" onclick="salvarC()">Salvar cliente</button>
+<label for="data">Data da leitura</label>
+<input type="date" id="data" oninput="mudouData()">
+<label for="aviso">Aviso</label>
+<textarea id="aviso" oninput="gerar()">Passando para avisar que a leitura da sua conta de luz será realizada {data}. Por favor, envie a foto da leitura.</textarea>
+
+<button class="btn sec" onclick="document.getElementById('foto').click()">📷 Anexar foto</button>
+<input type="file" id="foto" accept="image/*" hidden onchange="fotoSel(this)">
+<img id="prev" alt="Foto anexada">
+<button class="btn" onclick="salvarCli()">➕ Salvar na lista</button>
+</div>
+
+<div class="card">
+<label>Mensagem pronta</label>
+<div id="msg"></div>
+<button class="btn" onclick="compartilhar()">📤 Enviar / Compartilhar</button>
+<button class="btn sec" onclick="copiar()">📋 Copiar texto</button>
+<a class="btn sec" id="wa" href="#" onclick="if(arq)st('Anexe a foto no WhatsApp.')" style="text-align:center;text-decoration:none">💬 Abrir no WhatsApp do cliente</a>
+<a id="wa2" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:8px;font-size:14px;color:var(--pri)">Se não abrir, toque aqui</a>
 <p id="st"></p>
 </div>
-
 <div class="card">
-<h2>📅 Etapas e clientes</h2>
-<div id="etapasBox"></div>
-<button class="btn sec" onclick="passarTodas()">🔁 Passar etapas que já foram para o próximo mês</button>
-<small>Defina a data de cada etapa. 🔁 = mesmo dia do mês seguinte · 🗑 = excluir</small>
-</div>
-
-<div class="card">
-<h2>✏️ Texto do aviso</h2>
-<textarea id="txt" oninput="salvarT()"></textarea>
-<small>{data} vira "amanhã (quarta-feira, 02/12)" automaticamente.</small>
-<div id="prev"></div>
-<button class="btn sec" onclick="padrao()">Voltar ao texto padrão</button>
+<label>📋 Clientes por etapa</label>
+<div id="listaBox"></div>
+<button class="btn sec" onclick="reagendarPassados()">🔁 Passar quem já foi para o próximo mês</button>
+<small style="color:var(--mut)">💬 enviar · 🔁 próximo mês · 🗑 excluir</small>
 </div>
 </main>
 
 <script>
-var $=function(i){return document.getElementById(i)};
-var DIAS=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
-var K={e:'avisoleitura_etapas_v2',c:'avisoleitura_clientes_v2',t:'avisoleitura_texto_v2'};
-var PADRAO='Passando para avisar que a leitura da sua conta de luz será realizada {data}. Por favor, envie a foto da leitura.';
-function ler(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return []}}
-function gravar(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){st('Não foi possível salvar neste navegador.')}}
-function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
-function dt(v){var p=v.split('-');return new Date(+p[0],+p[1]-1,+p[2])}
-function dif(v){var t=new Date();t.setHours(0,0,0,0);return Math.round((dt(v)-t)/86400000)}
-function br(v){var p=v.split('-');return p[2]+'/'+p[1]}
-function mais(v){var p=v.split('-'),y=+p[0],m=+p[1],d=+p[2],l=new Date(y,m+1,0).getDate();return iso(new Date(y,m,Math.min(d,l)))}
-function textoData(v){var d=dt(v),n=dif(v),c=br(v);
-  if(n===1)return 'amanhã ('+DIAS[d.getDay()]+', '+c+')';
-  if(n===0)return 'hoje ('+DIAS[d.getDay()]+', '+c+')';
-  return 'em '+DIAS[d.getDay()]+', '+c}
+var arq=null,ultData='';
+var dias=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+function $(i){return document.getElementById(i)}
 function saudacao(){var h=new Date().getHours();return h<12?'Bom dia':(h<18?'Boa tarde':'Boa noite')}
-function limpa(f){var d=(f||'').replace(/\D/g,'');if(d.length===10||d.length===11)d='55'+d;return d.length>=12?d:''}
+function iso(d){var m=('0'+(d.getMonth()+1)).slice(-2),dd=('0'+d.getDate()).slice(-2);return d.getFullYear()+'-'+m+'-'+dd}
+function textoData(v){
+  var p=v.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);
+  var t=new Date();t.setHours(0,0,0,0);
+  var dif=Math.round((d-t)/86400000);
+  var c=('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2);
+  if(dif===1)return 'amanhã ('+dias[d.getDay()]+', '+c+')';
+  if(dif===0)return 'hoje ('+dias[d.getDay()]+', '+c+')';
+  return 'em '+dias[d.getDay()]+', '+c;
+}
+function gerar(){
+  var nome=$('nome').value.trim();
+  var td=textoData($('data').value||iso(new Date()));
+  var av=$('aviso').value;
+  var corpo=av.trim();
+  var m=saudacao()+(nome?', '+nome:'')+'! '+corpo;
+  if(new Date().getMonth()===11)m+='\n\n🎄 Boas festas e Feliz Ano Novo! 🎆';
+  $('msg').textContent=m;
+  try{localStorage.setItem('avisoleitura_texto_v1',$('aviso').value.split(ultData).join('{data}'))}catch(e){}
+  atualizaWa();
+}
+function fotoSel(inp){
+  var f=inp.files&&inp.files[0];if(!f)return;
+  arq=f;var r=new FileReader();
+  r.onload=function(){$('prev').src=r.result;$('prev').style.display='block'};
+  r.readAsDataURL(f);
+}
 function st(t){$('st').textContent=t;setTimeout(function(){$('st').textContent=''},3500)}
-function tpl(){try{return localStorage.getItem(K.t)||PADRAO}catch(e){return PADRAO}}
-function festa(){return new Date().getMonth()===11?'\n\n'+$('fest').textContent:''}
-function corpo(data){var t=tpl(),x=textoData(data);
-  return (t.indexOf('{data}')>-1?t.split('{data}').join(x):t+'\n\n📅 Leitura: '+x).trim()}
-function msg(c,e){return saudacao()+(c.nome?', '+c.nome:'')+'! '+corpo(e.data)+festa()}
-function url(c,e){var n=limpa(c.fone);return 'whatsapp://send?'+(n?'phone='+n+'&':'')+'text='+encodeURIComponent(msg(c,e))}
+async function compartilhar(){
+  var txt=$('msg').textContent;
+  try{
+    if(arq&&navigator.canShare&&navigator.canShare({files:[arq]})){
+      await navigator.share({files:[arq],text:txt});return;
+    }
+    if(navigator.share){await navigator.share({text:txt});
+      if(arq)st('Para enviar a foto junto, anexe-a no WhatsApp.');return}
+  }catch(e){if(e&&e.name==='AbortError')return}
+  copiar();
+}
+function copiar(){
+  var txt=$('msg').textContent;
+  var ok=function(){st('Texto copiado!')},ruim=function(){
+    var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,99999);
+    var r=false;try{r=document.execCommand('copy')}catch(e){}
+    document.body.removeChild(ta);if(r)ok();else st('Segure o dedo na mensagem pronta e toque em Copiar.');
+  };
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(txt).then(ok,ruim);else ruim();
+}
+function numero(){var d=($('fone').value||'').replace(/\D/g,'');if(d.length===10||d.length===11)d='55'+d;return d.length>=12?d:''}
+function whats(){var n=numero();
+  if($('fone').value.trim()&&!n){st('Confira o número: use DDD + telefone.');return}
+  window.open('https://wa.me/'+n+'?text='+encodeURIComponent($('msg').textContent),'_blank');
+  if(arq)st('Anexe a foto na conversa do WhatsApp.')}
+function atualizar(){location.reload()}
+function atualizaWa(){var n=numero(),t=encodeURIComponent($('msg').textContent);
+  $('wa').href='whatsapp://send?'+(n?'phone='+n+'&':'')+'text='+t;
+  $('wa2').href='https://wa.me/'+n+'?text='+t}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function dif(v){var p=v.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]),t=new Date();t.setHours(0,0,0,0);return Math.round((d-t)/86400000)}
+function br(v){var p=v.split('-');return p[2]+'/'+p[1]}
+function limpa(f){var d=(f||'').replace(/\D/g,'');if(d.length===10||d.length===11)d='55'+d;return d.length>=12?d:''}
+var KE='avisoleitura_etapas_v2',KC='avisoleitura_clientes_v2';
+function lerK(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return []}}
+function gravarK(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){st('Não foi possível salvar neste navegador.')}}
+function mapaE(es){var m={};es.forEach(function(e){m[e.id]=e});return m}
+function mais(v){var p=v.split('-'),y=+p[0],m=+p[1],d=+p[2],l=new Date(y,m+1,0).getDate();return iso(new Date(y,m,Math.min(d,l)))}
 function pend(c,E){var e=E[c.eid];return !!(e&&e.data&&c.env!==e.data&&dif(e.data)>=0&&dif(e.data)<=1)}
-
-function salvarC(){
-  var nome=$('nome').value.trim(),fone=$('fone').value.trim(),en=$('etapa').value.trim();
-  if(!nome&&!fone){st('Preencha o nome ou o WhatsApp.');return}
-  if(fone&&!limpa(fone)){st('Confira o número: use DDD + telefone.');return}
-  if(!en){st('Escolha ou digite a etapa.');return}
-  var es=ler(K.e),e=es.filter(function(x){return x.nome.toLowerCase()===en.toLowerCase()})[0];
-  if(!e){e={id:Date.now(),nome:en,data:''};es.push(e);gravar(K.e,es)}
-  var cs=ler(K.c);cs.push({id:Date.now()+1,nome:nome,fone:fone,eid:e.id,env:''});gravar(K.c,cs);
-  $('nome').value='';$('fone').value='';render();
-  st(e.data?'Cliente salvo na etapa '+e.nome+'!':'Salvo! Agora defina a data da etapa '+e.nome+' abaixo.');
+function msgCli(c,e){
+  var t=ultData?$('aviso').value.split(ultData).join('{data}'):$('aviso').value;
+  var x=textoData(e.data);
+  var m=saudacao()+(c.nome?', '+c.nome:'')+'! '+(t.indexOf('{data}')>-1?t.split('{data}').join(x):t.trim()+' Leitura: '+x+'.').trim();
+  if(new Date().getMonth()===11)m+='\n\n'+$('fest').textContent;
+  return m;
 }
-function setData(id,v){var es=ler(K.e);es.forEach(function(e){if(e.id===id)e.data=v});gravar(K.e,es);render()}
-function mes(id){var es=ler(K.e);es.forEach(function(e){if(e.id===id&&e.data)e.data=mais(e.data)});gravar(K.e,es);render()}
-function passarTodas(){var es=ler(K.e),n=0;
+function waUrl(c,e){var n=limpa(c.fone);return 'whatsapp://send?'+(n?'phone='+n+'&':'')+'text='+encodeURIComponent(msgCli(c,e))}
+function marcar(id){var es=lerK(KE),cs=lerK(KC),E=mapaE(es);
+  cs.forEach(function(c){if(c.id===id&&E[c.eid])c.env=E[c.eid].data});gravarK(KC,cs);setTimeout(lista,400)}
+function etapaDigitou(){var en=$('etapa').value.trim().toLowerCase();
+  var e=lerK(KE).filter(function(x){return x.nome.toLowerCase()===en})[0];
+  if(e&&e.data){$('data').value=e.data;mudouData()}}
+function salvarCli(){
+  var n=$('nome').value.trim(),f=$('fone').value.trim(),en=$('etapa').value.trim();
+  if(!n&&!f){st('Preencha o nome ou o WhatsApp.');return}
+  if(f&&!limpa(f)){st('Confira o número: use DDD + telefone.');return}
+  if(!en){st('Digite a etapa.');return}
+  if(!$('data').value){st('Escolha a data da leitura.');return}
+  var es=lerK(KE),e=es.filter(function(x){return x.nome.toLowerCase()===en.toLowerCase()})[0];
+  if(!e){e={id:Date.now(),nome:en,data:$('data').value};es.push(e)}else e.data=$('data').value;
+  gravarK(KE,es);
+  var cs=lerK(KC);cs.push({id:Date.now()+1,nome:n,fone:f,eid:e.id,env:''});gravarK(KC,cs);
+  $('nome').value='';$('fone').value='';gerar();lista();st('Cliente salvo na etapa '+e.nome+'!');
+}
+function mesEtapa(id){var es=lerK(KE);es.forEach(function(e){if(e.id===id&&e.data)e.data=mais(e.data)});gravarK(KE,es);lista()}
+function reagendarPassados(){
+  var es=lerK(KE),n=0;
   es.forEach(function(e){while(e.data&&dif(e.data)<0){e.data=mais(e.data);n++}});
-  gravar(K.e,es);render();st(n?'Etapas passadas para o próximo mês.':'Nenhuma etapa para passar ainda.')}
-function delE(id){if(!confirm('Excluir esta etapa e todos os clientes dela?'))return;
-  gravar(K.e,ler(K.e).filter(function(e){return e.id!==id}));gravar(K.c,ler(K.c).filter(function(c){return c.eid!==id}));render()}
-function delC(id){if(!confirm('Excluir este cliente?'))return;gravar(K.c,ler(K.c).filter(function(c){return c.id!==id}));render()}
-function marcar(id){var es=ler(K.e),cs=ler(K.c),E={};es.forEach(function(e){E[e.id]=e});
-  cs.forEach(function(c){if(c.id===id&&E[c.eid])c.env=E[c.eid].data});gravar(K.c,cs);setTimeout(render,400)}
-function salvarT(){try{localStorage.setItem(K.t,$('txt').value)}catch(e){}prev()}
-function padrao(){$('txt').value=PADRAO;salvarT()}
-function prev(){var a=new Date();a.setDate(a.getDate()+1);
-  var t=$('txt').value||PADRAO,x=textoData(iso(a));
-  $('prev').textContent=saudacao()+', Maria! '+(t.indexOf('{data}')>-1?t.split('{data}').join(x):t+'\n\n📅 Leitura: '+x)+festa()}
-
-function render(){
-  var es=ler(K.e),cs=ler(K.c),E={};es.forEach(function(e){E[e.id]=e});
-  var hj=cs.filter(function(c){return pend(c,E)});
-  $('hojeBox').innerHTML=hj.length?'<h2>📣 '+hj.length+' aviso(s) para enviar hoje</h2>'+hj.map(function(c){var e=E[c.eid];
-    return '<div class="cli"><div><b>'+esc(c.nome||c.fone)+'</b><br><small>Etapa '+esc(e.nome)+' · leitura '+br(e.data)+'</small></div><a class="ok" href="'+url(c,e)+'" onclick="marcar('+c.id+')">💬 Enviar</a></div>'}).join(''):'<h2>✅ Nenhum aviso para enviar hoje</h2>';
-  $('etapasBox').innerHTML=es.length?es.map(function(e){
-    var lista=cs.filter(function(c){return c.eid===e.id});
-    var s=!e.data?'Defina a data da leitura':(dif(e.data)<0?'Já passou, toque em 🔁 para o próximo mês':'Leitura '+br(e.data)+' · '+lista.length+' cliente(s)');
-    return '<div class="et"><div class="eh"><b>Etapa '+esc(e.nome)+'</b><input type="date" value="'+(e.data||'')+'" onchange="setData('+e.id+',this.value)"><button onclick="mes('+e.id+')">🔁</button><button onclick="delE('+e.id+')">🗑</button></div><small>'+s+'</small>'+
-    lista.map(function(c){var ok=e.data&&c.env===e.data;
-      return '<div class="cli"><div><b>'+esc(c.nome||c.fone)+'</b><br><small>'+esc(c.fone)+(ok?' · ✓ enviado':'')+'</small></div><div class="acoes">'+(e.data?'<a href="'+url(c,e)+'" onclick="marcar('+c.id+')">💬</a>':'')+'<button onclick="delC('+c.id+')">🗑</button></div></div>'}).join('')+'</div>'}).join(''):'<small>Nenhuma etapa ainda. Cadastre o primeiro cliente acima.</small>';
-  $('listaEt').innerHTML=es.map(function(e){return '<option value="'+esc(e.nome)+'">'}).join('');
-  prev();
+  gravarK(KE,es);lista();st(n?'Etapas passadas para o próximo mês.':'Nenhuma etapa para passar ainda.');
 }
-(function(){var d=new Date();
+function excluirCli(id){if(!confirm('Excluir este cliente da lista?'))return;gravarK(KC,lerK(KC).filter(function(x){return x.id!==id}));lista()}
+function excluirEtapa(id){if(!confirm('Excluir esta etapa e todos os clientes dela?'))return;
+  gravarK(KE,lerK(KE).filter(function(e){return e.id!==id}));gravarK(KC,lerK(KC).filter(function(c){return c.eid!==id}));lista()}
+function lista(){
+  var es=lerK(KE),cs=lerK(KC),E=mapaE(es),hj=cs.filter(function(c){return pend(c,E)}),h=$('hojeBox');
+  h.innerHTML=hj.length?'<b>📣 '+hj.length+' aviso(s) para enviar hoje</b><a class="btn" style="text-align:center;text-decoration:none" href="'+waUrl(hj[0],E[hj[0].eid])+'" onclick="marcar('+hj[0].id+')">▶ Enviar o próximo ('+esc(hj[0].nome||hj[0].fone)+')</a>':'<b>✅ Nenhum aviso pendente para hoje</b>';
+  $('listaEt').innerHTML=es.map(function(e){return '<option value="'+esc(e.nome)+'">'}).join('');
+  var s='';
+  es.forEach(function(e){
+    var tag=!e.data?'sem data':(dif(e.data)<0?'já passou, toque em 🔁':'leitura '+br(e.data));
+    s+='<div class="et"><div class="eh"><b>Etapa '+esc(e.nome)+'</b><small>'+tag+'</small><div class="acoes"><button onclick="mesEtapa('+e.id+')">🔁</button><button onclick="excluirEtapa('+e.id+')">🗑</button></div></div>';
+    cs.filter(function(c){return c.eid===e.id}).forEach(function(c){var ok=e.data&&c.env===e.data;
+      s+='<div class="cli"><div><b>'+esc(c.nome||c.fone)+'</b><br><small>'+esc(c.fone)+(ok?' · ✓ enviado':'')+'</small></div><div class="acoes"><a href="'+waUrl(c,e)+'" onclick="marcar('+c.id+')">💬</a><button onclick="excluirCli('+c.id+')">🗑</button></div></div>'});
+    s+='</div>';
+  });
+  $('listaBox').innerHTML=s||'<small>Nenhum cliente salvo ainda.</small>';
+}
+function mudouData(){
+  var novo=textoData($('data').value||iso(new Date())),a=$('aviso');
+  if(ultData&&a.value.indexOf(ultData)>-1)a.value=a.value.split(ultData).join(novo);
+  else a.value=a.value.trim()+' Leitura: '+novo+'.';
+  ultData=novo;gerar();
+}
+function init(){
+  var d=new Date();
   $('sauda').textContent=saudacao()+'! 👋';
-  $('hoje').textContent='Hoje é '+DIAS[d.getDay()]+', '+br(iso(d))+'/'+d.getFullYear();
+  $('hoje').textContent='Hoje é '+dias[d.getDay()]+', '+('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();
   if(d.getMonth()===11)$('fest').style.display='block';
-  $('txt').value=tpl();render()})();
+  var am=new Date();am.setDate(am.getDate()+1);$('data').value=iso(am);
+  ultData=textoData($('data').value);
+  var base=$('aviso').value;
+  try{var s=localStorage.getItem('avisoleitura_texto_v1');if(s)base=s}catch(e){}
+  $('aviso').value=base.split('{data}').join(ultData);
+  gerar();
+  lista();
+}
+init();
 </script>
 </body>
 </html>
