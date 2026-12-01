@@ -58,6 +58,8 @@ summary{cursor:pointer;padding:2px 0}
 #cadastro .btn{font-size:14px;padding:10px;margin-top:8px}
 #cadastro #msg{font-size:14px;padding:10px}
 #cadastro .ic .btn{height:38px;font-size:18px;padding:0}
+.et summary{padding:4px 0}
+.et .eh{margin:8px 0 4px}
 </style>
 <link rel="apple-touch-icon" href="icone.png">
 <link rel="icon" href="icone.png">
@@ -68,7 +70,7 @@ summary{cursor:pointer;padding:2px 0}
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
-<header><h1>⚡ Aviso de Leitura</h1><button id="upd" onclick="atualizar()">🔄 v2.0</button></header>
+<header><h1>⚡ Aviso de Leitura</h1><button id="upd" onclick="atualizar()">🔄 v2.1</button></header>
 <main>
 <div id="fest" class="card">🎄 Boas festas e Feliz Ano Novo! 🎆</div>
 
@@ -242,12 +244,14 @@ function lista(){
   h.innerHTML=hj.length?'<b>📣 '+hj.length+' aviso(s) para enviar hoje</b><a class="btn" style="text-align:center;text-decoration:none" href="'+waUrl(hj[0],E[hj[0].eid])+'" onclick="marcar('+hj[0].id+')">▶ Enviar o próximo ('+esc(hj[0].nome||hj[0].fone)+')</a>':'<b>✅ Nenhum aviso pendente para hoje</b>';
   $('listaEt').innerHTML=es.map(function(e){return '<option value="'+esc(e.nome)+'">'}).join('');
   var s='';
-  es.forEach(function(e){
+  var ord=es.slice().sort(function(a,b){return (parseInt(etapaNum(a.nome),10)||999)-(parseInt(etapaNum(b.nome),10)||999)});
+  ord.forEach(function(e){
     var tag=!e.data?'sem data':(dif(e.data)<0?'já passou, toque em 🔁':'leitura '+br(e.data));
-    s+='<div class="et"><div class="eh"><b>Etapa '+esc(e.nome)+'</b><input class="dt" type="date" value="'+(e.data||'')+'" onchange="setDataEtapa('+e.id+',this.value)"><div class="acoes"><button onclick="mesEtapa('+e.id+')">🔁</button><button onclick="excluirEtapa('+e.id+')">🗑</button></div></div>'+statusEtapa(e,cs);
+    var l0=cs.filter(function(c){return c.eid===e.id}),k0=l0.filter(function(c){return e.data&&c.env===e.data}).length;
+    s+='<details class="et" ontoggle="abre('+e.id+',this.open)"'+(ABERTAS[e.id]?' open':'')+'><summary><b>Etapa '+esc(e.nome)+'</b> <span style="color:var(--mut)">· '+(e.data?br(e.data):'sem data')+' · '+k0+'/'+l0.length+' ✓</span></summary><div class="eh"><input class="dt" type="date" value="'+(e.data||'')+'" onchange="setDataEtapa('+e.id+',this.value)"><div class="acoes"><button onclick="mesEtapa('+e.id+')">🔁</button><button onclick="excluirEtapa('+e.id+')">🗑</button></div></div>'+statusEtapa(e,cs);
     cs.filter(function(c){return c.eid===e.id}).forEach(function(c){var ok=e.data&&c.env===e.data;
       s+='<div class="cli"><div><b>'+esc(c.nome||c.fone)+'</b><br><small>'+esc(c.fone)+'</small> <button class="chip" onclick="alternaEnv('+c.id+')">'+(ok?'✓ enviado':'○ pendente')+'</button></div><div class="acoes"><a href="'+waUrl(c,e)+'" onclick="marcar('+c.id+')">💬</a><button onclick="fotoDe('+c.id+')">📷</button><button onclick="editarCli('+c.id+')">✏️</button><button onclick="excluirCli('+c.id+')">🗑</button></div></div>'});
-    s+='</div>';
+    s+='</details>';
   });
   $('listaBox').innerHTML=s||'<small>Nenhum cliente salvo ainda.</small>';
   cobUI();
@@ -368,6 +372,8 @@ function compartilharApp(){var u=location.href.split('#')[0],d={title:'Aviso de 
   var ta=document.createElement('textarea');ta.value=u;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
   var ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(ta);
   alert(ok?'Link copiado! Cole numa conversa para enviar.':'Copie o endereço do navegador para enviar.')}
+var ABERTAS={};try{ABERTAS=JSON.parse(sessionStorage.getItem('avisoleitura_abertas')||'{}')}catch(e){}
+function abre(id,o){if(o)ABERTAS[id]=1;else delete ABERTAS[id];try{sessionStorage.setItem('avisoleitura_abertas',JSON.stringify(ABERTAS))}catch(e){}}
 function mudouData(){
   var novo=textoData($('data').value||iso(new Date())),a=$('aviso');
   if(ultData&&a.value.indexOf(ultData)>-1)a.value=a.value.split(ultData).join(novo);
