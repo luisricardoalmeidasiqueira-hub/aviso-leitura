@@ -50,7 +50,7 @@ textarea{min-height:80px;resize:vertical}
 <meta name="apple-mobile-web-app-title" content="Aviso de Leitura">
 </head>
 <body>
-<header><h1>⚡ Aviso de Leitura</h1><button id="upd" onclick="atualizar()">🔄 v1.2</button></header>
+<header><h1>⚡ Aviso de Leitura</h1><button id="upd" onclick="atualizar()">🔄 v1.3</button></header>
 <main>
 <div id="fest" class="card">🎄 Boas festas e Feliz Ano Novo! 🎆</div>
 
@@ -101,6 +101,9 @@ textarea{min-height:80px;resize:vertical}
 <details class="card"><summary><b>📆 Calendário de leituras</b></summary>
 <p id="calInfo" style="color:var(--mut)"></p>
 <div id="calVer"></div>
+<button class="btn" onclick="$('calFoto').click()">📷 Ler calendário por foto</button>
+<input type="file" id="calFoto" accept="image/*" hidden onchange="lerCalFoto(this)">
+<p id="calMsg" style="color:var(--mut)"></p>
 <label for="calTxt">Atualizar para o próximo ano: cole aqui as linhas da planilha (etapa e datas)</label>
 <textarea id="calTxt" placeholder="01 02/01/27 02/02/27 ..."></textarea>
 <button class="btn" onclick="importarCal()">Atualizar calendário</button>
@@ -291,6 +294,21 @@ function fotoPronta(inp){var f=inp.files&&inp.files[0],c=lerK(KC).filter(functio
     cv.toBlob(function(b){var a=new File([b],'leitura-'+t.replace(/[^\w]+/g,'-')+'.jpg',{type:'image/jpeg'});
       if(navigator.canShare&&navigator.canShare({files:[a]}))navigator.share({files:[a]}).catch(function(e){if(!e||e.name!=='AbortError')mostraFoto(b)});else mostraFoto(b)},'image/jpeg',.9)};
   im.src=URL.createObjectURL(f)}
+function resumoOcr(t){var c=parseCal(t),ks=Object.keys(c).sort(function(a,b){return a-b}),cnt={},best=0,bn=0,m=$('calMsg');
+  if(!ks.length){m.textContent='Não achei datas na foto. Tente uma foto mais reta e nítida.';return}
+  ks.forEach(function(k){var n=c[k].length;cnt[n]=(cnt[n]||0)+1;if(cnt[n]>bn){bn=cnt[n];best=n}});
+  var ruim=ks.filter(function(k){return c[k].length!==best});
+  m.textContent='Li '+ks.length+' etapas com '+best+' datas cada.'+(ruim.length?' ⚠ Confira as etapas '+ruim.join(', ')+' (quantidade de datas diferente).':' Parece completo.')+' Confira o texto abaixo e toque em Atualizar calendário.'}
+function lerCalFoto(inp){var f=inp.files&&inp.files[0],m=$('calMsg');if(!f)return;
+  m.textContent='Lendo a foto... pode levar 1 ou 2 minutos e precisa de internet.';
+  var im=new Image();im.onload=function(){
+    var s=Math.min(2,3000/im.width),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);
+    var x=cv.getContext('2d');x.filter='grayscale(1) contrast(1.4)';x.drawImage(im,0,0,cv.width,cv.height);
+    var run=function(){Tesseract.createWorker('eng').then(function(w){
+      return w.setParameters({tessedit_pageseg_mode:'6',tessedit_char_whitelist:'0123456789/ '}).then(function(){return w.recognize(cv)}).then(function(r){w.terminate();return r.data.text})
+    }).then(function(t){$('calTxt').value=t.trim();resumoOcr(t)}).catch(function(){m.textContent='Não consegui ler a foto. Confira a internet ou cole as linhas na mão.'})};
+    if(window.Tesseract)run();else{var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=run;sc.onerror=function(){m.textContent='Sem internet para carregar o leitor de fotos.'};document.head.appendChild(sc)}
+  };im.src=URL.createObjectURL(f)}
 function mudouData(){
   var novo=textoData($('data').value||iso(new Date())),a=$('aviso');
   if(ultData&&a.value.indexOf(ultData)>-1)a.value=a.value.split(ultData).join(novo);
