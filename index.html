@@ -6,13 +6,13 @@
 <title>Aviso de Leitura</title>
 <style>
 :root{--bg:#f4f6fa;--card:#fff;--tx:#1b2430;--mut:#667085;--pri:#0a7d3c;--bd:#d9dee7;--fest:#fff3d6;--festtx:#7a4b00;
-box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+box-sizing:border-box;padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10151c;--card:#1a212b;--tx:#eef1f5;--mut:#9aa6b6;--pri:#2fbf6a;--bd:#2c3644;--fest:#3a2e12;--festtx:#ffd98a;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#10151c;--card:#1a212b;--tx:#eef1f5;--mut:#9aa6b6;--pri:#2fbf6a;--bd:#2c3644;--fest:#3a2e12;--festtx:#ffd98a;color-scheme:dark}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;background:var(--pri);color:#fff}
+header{display:flex;justify-content:space-between;align-items:center;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 14px;background:var(--pri);color:#fff}
 header h1{font-size:18px;margin:0}
 #upd{border:0;border-radius:20px;padding:8px 12px;font-size:14px;background:rgba(255,255,255,.22);color:#fff;font-weight:600}
 main{max-width:520px;margin:0 auto;padding:14px}
@@ -48,13 +48,18 @@ textarea{min-height:80px;resize:vertical}
 .r2>div:first-child{flex:0 0 36%;min-width:0}
 .r2>div:last-child{flex:1;min-width:0}
 input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;height:44px;font-size:15px;text-align:left}
+footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 16px calc(24px + env(safe-area-inset-bottom,0px))}
 </style>
 <link rel="apple-touch-icon" href="icone.png">
 <link rel="icon" href="icone.png">
 <meta name="apple-mobile-web-app-title" content="Aviso de Leitura">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0a7d3c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
-<header><h1>⚡ Aviso de Leitura</h1><button id="upd" onclick="atualizar()">🔄 v1.5</button></header>
+<header><h1>⚡ Aviso de Leitura</h1><button id="upd" onclick="atualizar()">🔄 v1.8</button></header>
 <main>
 <div id="fest" class="card">🎄 Boas festas e Feliz Ano Novo! 🎆</div>
 
@@ -64,6 +69,10 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:1
 </div>
 
 <div class="card" id="hojeBox"></div>
+
+<div class="card"><div id="cobBox"></div>
+<details><summary><small>✏️ Editar texto da cobrança</small></summary>
+<textarea id="cobTxt" autocomplete="off" oninput="salvarCob()"></textarea></details></div>
 
 <div class="card">
 <label for="nome">Nome do cliente (opcional)</label>
@@ -101,6 +110,7 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:1
 <div id="listaBox"></div>
 <button class="btn sec" onclick="reagendarPassados()">🔁 Passar quem já foi para o próximo mês</button>
 <small style="color:var(--mut)">💬 enviar · 🔁 próximo mês · 🗑 excluir</small>
+<label style="display:flex;gap:8px;align-items:center;color:var(--tx);font-size:14px"><input type="checkbox" id="autoMes" onchange="salvarAuto()" style="width:auto"> Passar a etapa para o próximo mês assim que todos forem avisados</label>
 </div>
 <details class="card"><summary><b>📆 Calendário de leituras</b></summary>
 <p id="calInfo" style="color:var(--mut)"></p>
@@ -113,7 +123,11 @@ input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:1
 <button class="btn" onclick="importarCal()">Atualizar calendário</button>
 <button class="btn sec" onclick="resetCal()">Voltar ao calendário original</button>
 </details>
+<div class="card"><h2>📲 Compartilhar e instalar</h2>
+<div style="display:flex;gap:8px"><button class="btn sec" style="margin-top:0" onclick="compartilharApp()">📲 Compartilhar app</button>
+<button class="btn" id="btnInst" style="margin-top:0" onclick="instalar()">⬇ Instalar app</button></div></div>
 </main>
+<footer>© <span id="ano">2026</span> Ricardo · Aviso de Leitura · Todos os direitos reservados</footer>
 <input type="file" id="fotoCli" accept="image/*" hidden onchange="fotoPronta(this)">
 <div id="fotoBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9;padding:16px;text-align:center;overflow:auto"><p style="color:#fff">Segure o dedo na foto e escolha Salvar</p><img id="fotoOut" alt="Foto com endereço" style="max-width:100%"><button class="btn" onclick="$('fotoBox').style.display='none'">Fechar</button></div>
 
@@ -197,8 +211,6 @@ function msgCli(c,e){
   return m;
 }
 function waUrl(c,e){var n=limpa(c.fone);return 'whatsapp://send?'+(n?'phone='+n+'&':'')+'text='+encodeURIComponent(msgCli(c,e))}
-function marcar(id){var es=lerK(KE),cs=lerK(KC),E=mapaE(es);
-  cs.forEach(function(c){if(c.id===id&&E[c.eid])c.env=E[c.eid].data});gravarK(KC,cs);setTimeout(lista,400)}
 function salvarCli(){
   var n=$('nome').value.trim(),f=$('fone').value.trim(),en=$('etapa').value.trim();
   if(!n&&!f){st('Preencha o nome ou o WhatsApp.');return}
@@ -222,12 +234,13 @@ function lista(){
   var s='';
   es.forEach(function(e){
     var tag=!e.data?'sem data':(dif(e.data)<0?'já passou, toque em 🔁':'leitura '+br(e.data));
-    s+='<div class="et"><div class="eh"><b>Etapa '+esc(e.nome)+'</b><input class="dt" type="date" value="'+(e.data||'')+'" onchange="setDataEtapa('+e.id+',this.value)"><div class="acoes"><button onclick="mesEtapa('+e.id+')">🔁</button><button onclick="excluirEtapa('+e.id+')">🗑</button></div></div>'+(e.data&&dif(e.data)<0?'<small>Já passou, toque em 🔁 para o próximo mês</small>':'');
+    s+='<div class="et"><div class="eh"><b>Etapa '+esc(e.nome)+'</b><input class="dt" type="date" value="'+(e.data||'')+'" onchange="setDataEtapa('+e.id+',this.value)"><div class="acoes"><button onclick="mesEtapa('+e.id+')">🔁</button><button onclick="excluirEtapa('+e.id+')">🗑</button></div></div>'+statusEtapa(e,cs);
     cs.filter(function(c){return c.eid===e.id}).forEach(function(c){var ok=e.data&&c.env===e.data;
       s+='<div class="cli"><div><b>'+esc(c.nome||c.fone)+'</b><br><small>'+esc(c.fone)+'</small> <button class="chip" onclick="alternaEnv('+c.id+')">'+(ok?'✓ enviado':'○ pendente')+'</button></div><div class="acoes"><a href="'+waUrl(c,e)+'" onclick="marcar('+c.id+')">💬</a><button onclick="fotoDe('+c.id+')">📷</button><button onclick="editarCli('+c.id+')">✏️</button><button onclick="excluirCli('+c.id+')">🗑</button></div></div>'});
     s+='</div>';
   });
   $('listaBox').innerHTML=s||'<small>Nenhum cliente salvo ainda.</small>';
+  cobUI();
 }
 var KCAL='avisoleitura_calendario_v1';
 var CALTXT=`01 03/12/25 02/01/26 02/02/26 04/03/26 01/04/26 04/05/26 02/06/26 02/07/26 03/08/26 02/09/26 01/10/26 03/11/26 02/12/26
@@ -278,8 +291,6 @@ function importarCal(){var t=$('calTxt').value,n=Object.keys(parseCal(t)).length
   $('calTxt').value='';calUI();autoAvanca();lista();alert('Calendário atualizado: '+n+' etapas.')}
 function resetCal(){if(!confirm('Voltar ao calendário original e apagar o que foi colado?'))return;
   try{localStorage.removeItem(KCAL)}catch(e){}calUI()}
-function alternaEnv(id){var es=lerK(KE),cs=lerK(KC),E=mapaE(es);
-  cs.forEach(function(c){if(c.id===id&&E[c.eid])c.env=c.env===E[c.eid].data?'':E[c.eid].data});gravarK(KC,cs);lista()}
 function editarCli(id){var cs=lerK(KC),c=cs.filter(function(x){return x.id===id})[0];if(!c)return;
   var n=prompt('Nome / endereço do cliente:',c.nome||'');if(n===null)return;
   var f=prompt('WhatsApp (DDD + número):',c.fone||'');
@@ -313,6 +324,40 @@ function lerCalFoto(inp){var f=inp.files&&inp.files[0],m=$('calMsg');if(!f)retur
     }).then(function(t){$('calTxt').value=t.trim();resumoOcr(t)}).catch(function(){m.textContent='Não consegui ler a foto. Confira a internet ou cole as linhas na mão.'})};
     if(window.Tesseract)run();else{var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=run;sc.onerror=function(){m.textContent='Sem internet para carregar o leitor de fotos.'};document.head.appendChild(sc)}
   };im.src=URL.createObjectURL(f)}
+function statusEtapa(e,cs){var l=cs.filter(function(c){return c.eid===e.id});
+  if(!e.data)return '<small>Defina a data da leitura</small>';
+  if(dif(e.data)<0)return '<small>Já passou, toque em 🔁 para o próximo mês</small>';
+  if(l.length&&l.every(function(c){return c.env===e.data}))return '<small>✓ Todos avisados</small> <button class="chip" onclick="reenviar('+e.id+')">↩ reenviar</button>';
+  return ''}
+function reenviar(id){var cs=lerK(KC);cs.forEach(function(c){if(c.eid===id)c.env=''});gravarK(KC,cs);lista()}
+var COBR='Sou o Ricardo, da Neoenergia Elektro. Ainda não recebi a foto da leitura da sua conta de luz. Pode me enviar, por favor?';
+function autoOn(){try{return localStorage.getItem('avisoleitura_auto_v1')!=='0'}catch(e){return true}}
+function salvarAuto(){try{localStorage.setItem('avisoleitura_auto_v1',$('autoMes').checked?'1':'0')}catch(e){}}
+function cobTxt(){var t='';try{t=localStorage.getItem('avisoleitura_cobranca_v1')||''}catch(e){}return t||COBR}
+function salvarCob(){try{localStorage.setItem('avisoleitura_cobranca_v1',$('cobTxt').value)}catch(e){}cobUI()}
+function cobUrl(c){var n=limpa(c.fone);return 'whatsapp://send?'+(n?'phone='+n+'&':'')+'text='+encodeURIComponent(saudacao()+(c.nome?', '+c.nome:'')+'! '+cobTxt())}
+function fotoOk(id){var cs=lerK(KC);cs.forEach(function(c){if(c.id===id)c.aguarda=false});gravarK(KC,cs);lista()}
+function cobUI(){var es=lerK(KE),cs=lerK(KC),E=mapaE(es),aw=cs.filter(function(c){return c.aguarda});
+  $('cobBox').innerHTML=aw.length?'<h2>🔔 Aguardando foto ('+aw.length+')</h2>'+aw.map(function(c){var e=E[c.eid];
+    return '<div class="cli"><div><b>'+esc(c.nome||c.fone)+'</b><br><small>'+(e?'Etapa '+esc(e.nome):'')+'</small></div><div class="acoes"><a href="'+cobUrl(c)+'">🔔</a><button onclick="fotoOk('+c.id+')">✅</button></div></div>'}).join('')+'<small>🔔 cobrar a foto · ✅ foto recebida</small>':'<small>🔔 Ninguém aguardando foto.</small>'}
+function marcar(id){var es=lerK(KE),cs=lerK(KC),E=mapaE(es),c=cs.filter(function(x){return x.id===id})[0],e=c&&E[c.eid];if(!e)return;
+  c.env=e.data;c.aguarda=true;
+  if(autoOn()&&cs.filter(function(x){return x.eid===e.id}).every(function(x){return x.env===e.data}))e.data=proxData(e.nome,e.data);
+  gravarK(KC,cs);gravarK(KE,es);setTimeout(lista,400)}
+function alternaEnv(id){var es=lerK(KE),cs=lerK(KC),E=mapaE(es),c=cs.filter(function(x){return x.id===id})[0],e=c&&E[c.eid];if(!e)return;
+  var ja=c.env===e.data;c.env=ja?'':e.data;c.aguarda=!ja;gravarK(KC,cs);lista()}
+var instPrompt=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();instPrompt=e});
+function standalone(){return window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}
+function instalar(){
+  if(instPrompt){instPrompt.prompt();instPrompt.userChoice.then(function(){instPrompt=null});return}
+  var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  alert(ios?'No iPhone: toque em Compartilhar (o quadrado com a seta, no Safari) e depois em "Adicionar à Tela de Início".':'Toque no menu do navegador (⋮) e escolha "Instalar app" ou "Adicionar à tela inicial".')}
+function compartilharApp(){var u=location.href.split('#')[0],d={title:'Aviso de Leitura',text:'App para avisar o cliente sobre a leitura da conta de luz',url:u};
+  if(navigator.share){navigator.share(d).catch(function(){});return}
+  var ta=document.createElement('textarea');ta.value=u;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+  var ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(ta);
+  alert(ok?'Link copiado! Cole numa conversa para enviar.':'Copie o endereço do navegador para enviar.')}
 function mudouData(){
   var novo=textoData($('data').value||iso(new Date())),a=$('aviso');
   if(ultData&&a.value.indexOf(ultData)>-1)a.value=a.value.split(ultData).join(novo);
@@ -331,7 +376,7 @@ function init(){
   $('aviso').value=base.split('{data}').join(ultData);
   autoAvanca();
   gerar();
-  lista();calUI();
+  lista();calUI();$('autoMes').checked=autoOn();$('cobTxt').value=cobTxt();if(standalone())$('btnInst').style.display='none';$('ano').textContent=new Date().getFullYear();
 }
 init();
 </script>
