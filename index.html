@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>Aviso de Leitura</title>
 <style>
 :root{--bg:#f4f6fa;--card:#fff;--tx:#1b2430;--mut:#667085;--pri:#0a7d3c;--bd:#d9dee7;--fest:#fff3d6;--festtx:#7a4b00;
@@ -49,6 +49,15 @@ textarea{min-height:80px;resize:vertical}
 .r2>div:last-child{flex:1;min-width:0}
 input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;height:44px;font-size:15px;text-align:left}
 footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 16px calc(24px + env(safe-area-inset-bottom,0px))}
+summary{cursor:pointer;padding:2px 0}
+#cadastro{font-size:14px}
+#cadastro label{font-size:12px;margin:8px 0 3px}
+#cadastro input,#cadastro textarea{font-size:14px;padding:8px}
+#cadastro textarea{min-height:64px}
+#cadastro input[type=date]{height:38px;font-size:14px}
+#cadastro .btn{font-size:14px;padding:10px;margin-top:8px}
+#cadastro #msg{font-size:14px;padding:10px}
+#cadastro .ic .btn{height:38px;font-size:18px;padding:0}
 </style>
 <link rel="apple-touch-icon" href="icone.png">
 <link rel="icon" href="icone.png">
@@ -59,7 +68,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 16px calc(2
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
-<header><h1>⚡ Aviso de Leitura</h1><button id="upd" onclick="atualizar()">🔄 v1.9</button></header>
+<header><h1>⚡ Aviso de Leitura</h1><button id="upd" onclick="atualizar()">🔄 v2.0</button></header>
 <main>
 <div id="fest" class="card">🎄 Boas festas e Feliz Ano Novo! 🎆</div>
 
@@ -74,7 +83,8 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 16px calc(2
 <details><summary><small>✏️ Editar texto da cobrança</small></summary>
 <textarea id="cobTxt" autocomplete="off" oninput="salvarCob()"></textarea></details></div>
 
-<div class="card">
+<details class="card" id="cadastro"><summary><b>➕ Cadastrar cliente e mensagem</b></summary>
+<div>
 <label for="nome">Nome do cliente (opcional)</label>
 <input type="text" id="nome" placeholder="Ex.: Maria" oninput="gerar()">
 <label for="fone">WhatsApp do cliente (DDD + número)</label>
@@ -93,7 +103,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 16px calc(2
 <button class="btn" onclick="salvarCli()">➕ Salvar na lista</button>
 </div>
 
-<div class="card">
+<div style="margin-top:12px">
 <label>Mensagem pronta</label>
 <div id="msg"></div>
 <div class="ic">
@@ -104,7 +114,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 16px calc(2
 </div>
 <small style="display:block;text-align:center;margin-top:8px">📤 compartilhar · 📋 copiar · 💬 WhatsApp · 🔗 se o 💬 não abrir</small>
 <p id="st"></p>
-</div>
+</div></details>
 <div class="card">
 <label>📋 Clientes por etapa</label>
 <div id="listaBox"></div>
@@ -124,8 +134,8 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 16px calc(2
 <button class="btn sec" onclick="resetCal()">Voltar ao calendário original</button>
 </details>
 <div class="card"><h2>📲 Compartilhar e instalar</h2>
-<div style="display:flex;gap:8px"><button class="btn sec" style="margin-top:0" onclick="compartilharApp()">📲 Compartilhar app</button>
-<button class="btn" id="btnInst" style="margin-top:0" onclick="instalar()">⬇ Instalar app</button></div></div>
+<button class="btn sec" onclick="compartilharApp()">📲 Compartilhar app</button>
+<button class="btn" id="btnInst" onclick="instalar()">⬇ Instalar app</button></div>
 </main>
 <footer>Desenvolvido por Luís Ricardo de Almeida Siqueira<br>© 2026 Luís Ricardo de Almeida Siqueira — Todos os direitos reservados.</footer>
 <input type="file" id="fotoCli" accept="image/*" hidden onchange="fotoPronta(this)">
