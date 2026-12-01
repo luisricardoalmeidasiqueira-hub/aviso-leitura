@@ -35,13 +35,22 @@ textarea{min-height:80px;resize:vertical}
 .eh{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
 .eh small{flex:1}
 .eh input{flex:1;min-width:130px;width:auto}
+.ic{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ic .btn{margin-top:10px;font-size:22px;padding:12px 0}
+.eh{flex-wrap:nowrap}
+.eh b{white-space:nowrap}
+.eh input.dt{flex:0 0 128px;width:128px;min-width:0;font-size:14px;padding:6px}
+.eh button{padding:6px 8px;font-size:16px}
+.cli .acoes button,.cli .acoes a{padding:6px 8px;font-size:17px}
+.chip{border:1px solid var(--bd);background:var(--bg);color:var(--mut);border-radius:14px;padding:2px 10px;font-size:13px;margin-top:2px}
+.cal{font-size:12px;margin-bottom:6px}
 </style>
 <link rel="apple-touch-icon" href="icone.png">
 <link rel="icon" href="icone.png">
 <meta name="apple-mobile-web-app-title" content="Aviso de Leitura">
 </head>
 <body>
-<header><h1>⚡ Aviso de Leitura</h1><button id="upd" onclick="atualizar()">🔄 v1.1</button></header>
+<header><h1>⚡ Aviso de Leitura</h1><button id="upd" onclick="atualizar()">🔄 v1.2</button></header>
 <main>
 <div id="fest" class="card">🎄 Boas festas e Feliz Ano Novo! 🎆</div>
 
@@ -74,10 +83,13 @@ textarea{min-height:80px;resize:vertical}
 <div class="card">
 <label>Mensagem pronta</label>
 <div id="msg"></div>
-<button class="btn" onclick="compartilhar()">📤 Enviar / Compartilhar</button>
-<button class="btn sec" onclick="copiar()">📋 Copiar texto</button>
-<a class="btn sec" id="wa" href="#" onclick="if(arq)st('Anexe a foto no WhatsApp.')" style="text-align:center;text-decoration:none">💬 Abrir no WhatsApp do cliente</a>
-<a id="wa2" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;margin-top:8px;font-size:14px;color:var(--pri)">Se não abrir, toque aqui</a>
+<div class="ic">
+<button class="btn" onclick="compartilhar()" title="Enviar / compartilhar">📤</button>
+<button class="btn sec" onclick="copiar()" title="Copiar texto">📋</button>
+<a class="btn sec" id="wa" href="#" onclick="if(arq)st('Anexe a foto no WhatsApp.')" title="Abrir no WhatsApp do cliente">💬</a>
+<a class="btn sec" id="wa2" href="#" target="_blank" rel="noopener" title="Se o 💬 não abrir, use este">🔗</a>
+</div>
+<small>📤 compartilhar · 📋 copiar · 💬 abrir no WhatsApp do cliente · 🔗 se o 💬 não abrir</small>
 <p id="st"></p>
 </div>
 <div class="card">
@@ -86,7 +98,17 @@ textarea{min-height:80px;resize:vertical}
 <button class="btn sec" onclick="reagendarPassados()">🔁 Passar quem já foi para o próximo mês</button>
 <small style="color:var(--mut)">💬 enviar · 🔁 próximo mês · 🗑 excluir</small>
 </div>
+<details class="card"><summary><b>📆 Calendário de leituras</b></summary>
+<p id="calInfo" style="color:var(--mut)"></p>
+<div id="calVer"></div>
+<label for="calTxt">Atualizar para o próximo ano: cole aqui as linhas da planilha (etapa e datas)</label>
+<textarea id="calTxt" placeholder="01 02/01/27 02/02/27 ..."></textarea>
+<button class="btn" onclick="importarCal()">Atualizar calendário</button>
+<button class="btn sec" onclick="resetCal()">Voltar ao calendário original</button>
+</details>
 </main>
+<input type="file" id="fotoCli" accept="image/*" hidden onchange="fotoPronta(this)">
+<div id="fotoBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9;padding:16px;text-align:center;overflow:auto"><p style="color:#fff">Segure o dedo na foto e escolha Salvar</p><img id="fotoOut" alt="Foto com endereço" style="max-width:100%"><button class="btn" onclick="$('fotoBox').style.display='none'">Fechar</button></div>
 
 <script>
 var arq=null,ultData='';
@@ -170,9 +192,6 @@ function msgCli(c,e){
 function waUrl(c,e){var n=limpa(c.fone);return 'whatsapp://send?'+(n?'phone='+n+'&':'')+'text='+encodeURIComponent(msgCli(c,e))}
 function marcar(id){var es=lerK(KE),cs=lerK(KC),E=mapaE(es);
   cs.forEach(function(c){if(c.id===id&&E[c.eid])c.env=E[c.eid].data});gravarK(KC,cs);setTimeout(lista,400)}
-function etapaDigitou(){var en=$('etapa').value.trim().toLowerCase();
-  var e=lerK(KE).filter(function(x){return x.nome.toLowerCase()===en})[0];
-  if(e&&e.data){$('data').value=e.data;mudouData()}}
 function salvarCli(){
   var n=$('nome').value.trim(),f=$('fone').value.trim(),en=$('etapa').value.trim();
   if(!n&&!f){st('Preencha o nome ou o WhatsApp.');return}
@@ -186,12 +205,6 @@ function salvarCli(){
   $('nome').value='';$('fone').value='';gerar();lista();st('Cliente salvo na etapa '+e.nome+'!');
 }
 function setDataEtapa(id,v){var es=lerK(KE);es.forEach(function(e){if(e.id===id)e.data=v});gravarK(KE,es);lista()}
-function mesEtapa(id){var es=lerK(KE);es.forEach(function(e){if(e.id===id&&e.data)e.data=mais(e.data)});gravarK(KE,es);lista()}
-function reagendarPassados(){
-  var es=lerK(KE),n=0;
-  es.forEach(function(e){while(e.data&&dif(e.data)<0){e.data=mais(e.data);n++}});
-  gravarK(KE,es);lista();st(n?'Etapas passadas para o próximo mês.':'Nenhuma etapa para passar ainda.');
-}
 function excluirCli(id){if(!confirm('Excluir este cliente da lista?'))return;gravarK(KC,lerK(KC).filter(function(x){return x.id!==id}));lista()}
 function excluirEtapa(id){if(!confirm('Excluir esta etapa e todos os clientes dela?'))return;
   gravarK(KE,lerK(KE).filter(function(e){return e.id!==id}));gravarK(KC,lerK(KC).filter(function(c){return c.eid!==id}));lista()}
@@ -202,13 +215,82 @@ function lista(){
   var s='';
   es.forEach(function(e){
     var tag=!e.data?'sem data':(dif(e.data)<0?'já passou, toque em 🔁':'leitura '+br(e.data));
-    s+='<div class="et"><div class="eh"><b>Etapa '+esc(e.nome)+'</b><input type="date" value="'+(e.data||'')+'" onchange="setDataEtapa('+e.id+',this.value)"><div class="acoes"><button onclick="mesEtapa('+e.id+')">🔁</button><button onclick="excluirEtapa('+e.id+')">🗑</button></div></div>'+(e.data&&dif(e.data)<0?'<small>Já passou, toque em 🔁 para o próximo mês</small>':'');
+    s+='<div class="et"><div class="eh"><b>Etapa '+esc(e.nome)+'</b><input class="dt" type="date" value="'+(e.data||'')+'" onchange="setDataEtapa('+e.id+',this.value)"><div class="acoes"><button onclick="mesEtapa('+e.id+')">🔁</button><button onclick="excluirEtapa('+e.id+')">🗑</button></div></div>'+(e.data&&dif(e.data)<0?'<small>Já passou, toque em 🔁 para o próximo mês</small>':'');
     cs.filter(function(c){return c.eid===e.id}).forEach(function(c){var ok=e.data&&c.env===e.data;
-      s+='<div class="cli"><div><b>'+esc(c.nome||c.fone)+'</b><br><small>'+esc(c.fone)+(ok?' · ✓ enviado':'')+'</small></div><div class="acoes"><a href="'+waUrl(c,e)+'" onclick="marcar('+c.id+')">💬</a><button onclick="excluirCli('+c.id+')">🗑</button></div></div>'});
+      s+='<div class="cli"><div><b>'+esc(c.nome||c.fone)+'</b><br><small>'+esc(c.fone)+'</small> <button class="chip" onclick="alternaEnv('+c.id+')">'+(ok?'✓ enviado':'○ pendente')+'</button></div><div class="acoes"><a href="'+waUrl(c,e)+'" onclick="marcar('+c.id+')">💬</a><button onclick="fotoDe('+c.id+')">📷</button><button onclick="editarCli('+c.id+')">✏️</button><button onclick="excluirCli('+c.id+')">🗑</button></div></div>'});
     s+='</div>';
   });
   $('listaBox').innerHTML=s||'<small>Nenhum cliente salvo ainda.</small>';
 }
+var KCAL='avisoleitura_calendario_v1';
+var CALTXT=`01 03/12/25 02/01/26 02/02/26 04/03/26 01/04/26 04/05/26 02/06/26 02/07/26 03/08/26 02/09/26 01/10/26 03/11/26 02/12/26
+02 04/12/25 05/01/26 03/02/26 05/03/26 02/04/26 05/05/26 03/06/26 03/07/26 04/08/26 03/09/26 02/10/26 04/11/26 03/12/26
+03 05/12/25 06/01/26 04/02/26 06/03/26 06/04/26 06/05/26 05/06/26 06/07/26 05/08/26 04/09/26 05/10/26 05/11/26 04/12/26
+04 08/12/25 07/01/26 05/02/26 09/03/26 07/04/26 07/05/26 08/06/26 07/07/26 06/08/26 08/09/26 06/10/26 06/11/26 07/12/26
+05 09/12/25 08/01/26 06/02/26 10/03/26 08/04/26 08/05/26 09/06/26 08/07/26 07/08/26 09/09/26 07/10/26 07/11/26 09/12/26
+06 10/12/25 09/01/26 09/02/26 11/03/26 09/04/26 11/05/26 10/06/26 10/07/26 10/08/26 10/09/26 08/10/26 09/11/26 10/12/26
+07 11/12/25 12/01/26 10/02/26 12/03/26 10/04/26 12/05/26 11/06/26 13/07/26 11/08/26 11/09/26 09/10/26 10/11/26 11/12/26
+08 12/12/25 13/01/26 11/02/26 13/03/26 11/04/26 13/05/26 12/06/26 14/07/26 12/08/26 14/09/26 13/10/26 11/11/26 14/12/26
+09 15/12/25 14/01/26 12/02/26 16/03/26 13/04/26 14/05/26 15/06/26 15/07/26 13/08/26 15/09/26 14/10/26 12/11/26 15/12/26
+10 16/12/25 15/01/26 13/02/26 17/03/26 14/04/26 15/05/26 16/06/26 16/07/26 14/08/26 16/09/26 15/10/26 13/11/26 16/12/26
+11 17/12/25 16/01/26 16/02/26 18/03/26 15/04/26 18/05/26 17/06/26 17/07/26 17/08/26 17/09/26 16/10/26 16/11/26 17/12/26
+12 18/12/25 19/01/26 17/02/26 19/03/26 16/04/26 19/05/26 18/06/26 20/07/26 18/08/26 18/09/26 19/10/26 17/11/26 18/12/26
+13 19/12/25 20/01/26 18/02/26 20/03/26 17/04/26 20/05/26 19/06/26 21/07/26 19/08/26 21/09/26 20/10/26 18/11/26 21/12/26
+14 22/12/25 21/01/26 19/02/26 23/03/26 20/04/26 21/05/26 22/06/26 22/07/26 20/08/26 22/09/26 21/10/26 19/11/26 22/12/26
+15 23/12/25 22/01/26 20/02/26 24/03/26 22/04/26 22/05/26 23/06/26 23/07/26 21/08/26 23/09/26 22/10/26 20/11/26 23/12/26
+16 24/12/25 23/01/26 23/02/26 25/03/26 23/04/26 25/05/26 24/06/26 24/07/26 24/08/26 24/09/26 23/10/26 23/11/26 24/12/26
+17 26/12/25 26/01/26 24/02/26 26/03/26 24/04/26 26/05/26 25/06/26 27/07/26 25/08/26 25/09/26 26/10/26 25/11/26 26/12/26
+18 27/12/25 27/01/26 25/02/26 27/03/26 27/04/26 27/05/26 26/06/26 28/07/26 26/08/26 28/09/26 27/10/26 26/11/26 28/12/26`;
+function parseCal(t){var cal={};String(t).split(/\r?\n/).forEach(function(l){
+  var ds=l.match(/\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{2,4}/g),m=l.match(/^\D*?(\d{1,2})(?![\d\/-])/);
+  if(!ds||!m)return;var k=String(parseInt(m[1],10)),out=[];
+  ds.forEach(function(s){var d,mo,y;
+    if(s.indexOf('-')>0){var p=s.split('-');y=+p[0];mo=+p[1];d=+p[2]}else{var q=s.split('/');d=+q[0];mo=+q[1];y=+q[2];if(y<100)y+=2000}
+    if(mo>=1&&mo<=12&&d>=1&&d<=31)out.push(iso(new Date(y,mo-1,d)))});
+  cal[k]=(cal[k]||[]).concat(out)});
+  Object.keys(cal).forEach(function(k){cal[k]=cal[k].filter(function(d,i,a){return a.indexOf(d)===i}).sort()});return cal}
+function getCal(){var c=parseCal(CALTXT),s='';try{s=localStorage.getItem(KCAL)||''}catch(e){}
+  if(s){var n=parseCal(s);Object.keys(n).forEach(function(k){c[k]=(c[k]||[]).concat(n[k]).filter(function(d,i,a){return a.indexOf(d)===i}).sort()})}return c}
+function etapaNum(n){var m=String(n).match(/\d+/);return m?String(parseInt(m[0],10)):''}
+function proxData(nome,cur){var l=getCal()[etapaNum(nome)]||[],o=new Date();o.setDate(o.getDate()-1);var ont=iso(o),thr=cur&&cur>ont?cur:ont;
+  return l.filter(function(d){return d>thr})[0]||(cur?mais(cur):'')}
+function etapaDigitou(){var en=$('etapa').value.trim();if(!en)return;
+  var e=lerK(KE).filter(function(x){return x.nome.toLowerCase()===en.toLowerCase()})[0],d=e&&e.data?e.data:proxData(en,'');
+  if(d){$('data').value=d;mudouData()}}
+function mesEtapa(id){var es=lerK(KE);es.forEach(function(e){if(e.id===id&&e.data)e.data=proxData(e.nome,e.data)});gravarK(KE,es);lista()}
+function autoAvanca(){var es=lerK(KE),n=0;es.forEach(function(e){while(e.data&&dif(e.data)<0){e.data=proxData(e.nome,e.data);n++}});if(n)gravarK(KE,es);return n}
+function reagendarPassados(){var n=autoAvanca();lista();st(n?'Etapas passadas para a próxima leitura.':'Nenhuma etapa para passar ainda.')}
+function dbr(d){var p=d.split('-');return p[2]+'/'+p[1]+'/'+p[0].slice(2)}
+function calUI(){var c=getCal(),ks=Object.keys(c).sort(function(a,b){return a-b}),u='';
+  ks.forEach(function(k){var l=c[k];if(l.length&&l[l.length-1]>u)u=l[l.length-1]});
+  $('calInfo').textContent=ks.length+' etapas · última data: '+(u?dbr(u):'-');
+  $('calVer').innerHTML=ks.map(function(k){return '<div class="cal"><b>'+k+'</b> '+c[k].map(dbr).join(' · ')+'</div>'}).join('')}
+function importarCal(){var t=$('calTxt').value,n=Object.keys(parseCal(t)).length;
+  if(!n){alert('Não encontrei datas. Cole as linhas com a etapa e as datas.');return}
+  try{localStorage.setItem(KCAL,(localStorage.getItem(KCAL)||'')+'\n'+t)}catch(e){}
+  $('calTxt').value='';calUI();autoAvanca();lista();alert('Calendário atualizado: '+n+' etapas.')}
+function resetCal(){if(!confirm('Voltar ao calendário original e apagar o que foi colado?'))return;
+  try{localStorage.removeItem(KCAL)}catch(e){}calUI()}
+function alternaEnv(id){var es=lerK(KE),cs=lerK(KC),E=mapaE(es);
+  cs.forEach(function(c){if(c.id===id&&E[c.eid])c.env=c.env===E[c.eid].data?'':E[c.eid].data});gravarK(KC,cs);lista()}
+function editarCli(id){var cs=lerK(KC),c=cs.filter(function(x){return x.id===id})[0];if(!c)return;
+  var n=prompt('Nome / endereço do cliente:',c.nome||'');if(n===null)return;
+  var f=prompt('WhatsApp (DDD + número):',c.fone||'');
+  if(f!==null&&f.trim()&&!limpa(f)){alert('Número inválido, mantive o antigo.');f=null}
+  c.nome=n.trim();if(f!==null)c.fone=f.trim();gravarK(KC,cs);lista()}
+var fotoId=0;
+function fotoDe(id){fotoId=id;var i=$('fotoCli');i.value='';i.click()}
+function mostraFoto(b){$('fotoOut').src=URL.createObjectURL(b);$('fotoBox').style.display='block'}
+function fotoPronta(inp){var f=inp.files&&inp.files[0],c=lerK(KC).filter(function(x){return x.id===fotoId})[0];if(!f||!c)return;
+  var im=new Image();im.onload=function(){
+    var s=Math.min(1,1600/Math.max(im.width,im.height)),w=Math.round(im.width*s),h=Math.round(im.height*s),cv=document.createElement('canvas');
+    cv.width=w;cv.height=h;var x=cv.getContext('2d');x.drawImage(im,0,0,w,h);
+    var t=c.nome||c.fone,fs=Math.max(28,Math.round(w/16));x.font='bold '+fs+'px system-ui,-apple-system,sans-serif';
+    while(x.measureText(t).width>w-40&&fs>16){fs-=2;x.font='bold '+fs+'px system-ui,-apple-system,sans-serif'}
+    var bh=Math.round(fs*1.9);x.fillStyle='rgba(0,0,0,.68)';x.fillRect(0,h-bh,w,bh);x.fillStyle='#fff';x.textBaseline='middle';x.fillText(t,20,h-bh/2);
+    cv.toBlob(function(b){var a=new File([b],'leitura-'+t.replace(/[^\w]+/g,'-')+'.jpg',{type:'image/jpeg'});
+      if(navigator.canShare&&navigator.canShare({files:[a]}))navigator.share({files:[a]}).catch(function(e){if(!e||e.name!=='AbortError')mostraFoto(b)});else mostraFoto(b)},'image/jpeg',.9)};
+  im.src=URL.createObjectURL(f)}
 function mudouData(){
   var novo=textoData($('data').value||iso(new Date())),a=$('aviso');
   if(ultData&&a.value.indexOf(ultData)>-1)a.value=a.value.split(ultData).join(novo);
@@ -225,8 +307,9 @@ function init(){
   var base=$('aviso').value;
   try{var s=localStorage.getItem('avisoleitura_texto_v1');if(s)base=s}catch(e){}
   $('aviso').value=base.split('{data}').join(ultData);
+  autoAvanca();
   gerar();
-  lista();
+  lista();calUI();
 }
 init();
 </script>
