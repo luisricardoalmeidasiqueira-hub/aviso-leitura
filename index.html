@@ -59,7 +59,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 16px calc(2
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
-<header><h1>⚡ Aviso de Leitura</h1><button id="upd" onclick="atualizar()">🔄 v1.8</button></header>
+<header><h1>⚡ Aviso de Leitura</h1><button id="upd" onclick="atualizar()">🔄 v1.9</button></header>
 <main>
 <div id="fest" class="card">🎄 Boas festas e Feliz Ano Novo! 🎆</div>
 
@@ -127,7 +127,7 @@ footer{text-align:center;color:var(--mut);font-size:12px;padding:6px 16px calc(2
 <div style="display:flex;gap:8px"><button class="btn sec" style="margin-top:0" onclick="compartilharApp()">📲 Compartilhar app</button>
 <button class="btn" id="btnInst" style="margin-top:0" onclick="instalar()">⬇ Instalar app</button></div></div>
 </main>
-<footer>© <span id="ano">2026</span> Ricardo · Aviso de Leitura · Todos os direitos reservados</footer>
+<footer>Desenvolvido por Luís Ricardo de Almeida Siqueira<br>© 2026 Luís Ricardo de Almeida Siqueira — Todos os direitos reservados.</footer>
 <input type="file" id="fotoCli" accept="image/*" hidden onchange="fotoPronta(this)">
 <div id="fotoBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9;padding:16px;text-align:center;overflow:auto"><p style="color:#fff">Segure o dedo na foto e escolha Salvar</p><img id="fotoOut" alt="Foto com endereço" style="max-width:100%"><button class="btn" onclick="$('fotoBox').style.display='none'">Fechar</button></div>
 
@@ -376,7 +376,7 @@ function init(){
   $('aviso').value=base.split('{data}').join(ultData);
   autoAvanca();
   gerar();
-  lista();calUI();$('autoMes').checked=autoOn();$('cobTxt').value=cobTxt();if(standalone())$('btnInst').style.display='none';$('ano').textContent=new Date().getFullYear();
+  lista();calUI();$('autoMes').checked=autoOn();$('cobTxt').value=cobTxt();if(standalone())$('btnInst').style.display='none';
 }
 init();
 </script>
