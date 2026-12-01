@@ -36,10 +36,10 @@ textarea{min-height:80px;resize:vertical}
 .eh small{flex:1}
 .eh input{flex:1;min-width:130px;width:auto}
 .ic{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.ic .btn{margin-top:10px;font-size:22px;padding:12px 0}
+.ic .btn{display:flex;align-items:center;justify-content:center;height:44px;padding:0;margin-top:10px;font-size:20px;line-height:1;text-decoration:none;border-width:1.5px}
 .eh{flex-wrap:nowrap}
 .eh b{white-space:nowrap}
-.eh input.dt{flex:0 0 128px;width:128px;min-width:0;font-size:14px;padding:6px}
+.eh input.dt{flex:0 0 150px;width:150px;min-width:0;font-size:13px;padding:6px 4px;text-align:center}
 .eh button{padding:6px 8px;font-size:16px}
 .cli .acoes button,.cli .acoes a{padding:6px 8px;font-size:17px}
 .chip{border:1px solid var(--bd);background:var(--bg);color:var(--mut);border-radius:14px;padding:2px 10px;font-size:13px;margin-top:2px}
@@ -50,7 +50,7 @@ textarea{min-height:80px;resize:vertical}
 <meta name="apple-mobile-web-app-title" content="Aviso de Leitura">
 </head>
 <body>
-<header><h1>⚡ Aviso de Leitura</h1><button id="upd" onclick="atualizar()">🔄 v1.3</button></header>
+<header><h1>⚡ Aviso de Leitura</h1><button id="upd" onclick="atualizar()">🔄 v1.4</button></header>
 <main>
 <div id="fest" class="card">🎄 Boas festas e Feliz Ano Novo! 🎆</div>
 
@@ -72,7 +72,7 @@ textarea{min-height:80px;resize:vertical}
 <label for="data">Data da leitura</label>
 <input type="date" id="data" oninput="mudouData()">
 <label for="aviso">Aviso</label>
-<textarea id="aviso" oninput="gerar()">Passando para avisar que a leitura da sua conta de luz será realizada {data}. Por favor, envie a foto da leitura.</textarea>
+<textarea id="aviso" oninput="gerar()">Sou o Ricardo, da Neoenergia Elektro. Passando para avisar que a leitura da sua conta de luz será realizada {data}. Por favor, envie a foto da leitura.</textarea>
 
 <button class="btn sec" onclick="document.getElementById('foto').click()">📷 Anexar foto</button>
 <input type="file" id="foto" accept="image/*" hidden onchange="fotoSel(this)">
@@ -89,7 +89,7 @@ textarea{min-height:80px;resize:vertical}
 <a class="btn sec" id="wa" href="#" onclick="if(arq)st('Anexe a foto no WhatsApp.')" title="Abrir no WhatsApp do cliente">💬</a>
 <a class="btn sec" id="wa2" href="#" target="_blank" rel="noopener" title="Se o 💬 não abrir, use este">🔗</a>
 </div>
-<small>📤 compartilhar · 📋 copiar · 💬 abrir no WhatsApp do cliente · 🔗 se o 💬 não abrir</small>
+<small style="display:block;text-align:center;margin-top:8px">📤 compartilhar · 📋 copiar · 💬 WhatsApp · 🔗 se o 💬 não abrir</small>
 <p id="st"></p>
 </div>
 <div class="card">
@@ -136,7 +136,7 @@ function gerar(){
   var m=saudacao()+(nome?', '+nome:'')+'! '+corpo;
   if(new Date().getMonth()===11)m+='\n\n🎄 Boas festas e Feliz Ano Novo! 🎆';
   $('msg').textContent=m;
-  try{localStorage.setItem('avisoleitura_texto_v1',$('aviso').value.split(ultData).join('{data}'))}catch(e){}
+  try{localStorage.setItem('avisoleitura_texto_v2',$('aviso').value.split(ultData).join('{data}'))}catch(e){}
   atualizaWa();
 }
 function fotoSel(inp){
@@ -323,7 +323,7 @@ function init(){
   var am=new Date();am.setDate(am.getDate()+1);$('data').value=iso(am);
   ultData=textoData($('data').value);
   var base=$('aviso').value;
-  try{var s=localStorage.getItem('avisoleitura_texto_v1');if(s)base=s}catch(e){}
+  try{var s=localStorage.getItem('avisoleitura_texto_v2');if(s)base=s}catch(e){}
   $('aviso').value=base.split('{data}').join(ultData);
   autoAvanca();
   gerar();
