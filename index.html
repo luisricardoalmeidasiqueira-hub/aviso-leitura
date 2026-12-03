@@ -70,7 +70,7 @@ summary{cursor:pointer;padding:2px 0}
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
-<header><h1>⚡ Aviso de Leitura</h1><button id="upd" onclick="atualizar()">🔄 v2.2</button></header>
+<header><h1>⚡ Aviso de Leitura</h1><button id="upd" onclick="atualizar()">🔄 v2.3</button></header>
 <main>
 <div id="fest" class="card">🎄 Boas festas e Feliz Ano Novo! 🎆</div>
 
@@ -84,6 +84,9 @@ summary{cursor:pointer;padding:2px 0}
 <div class="card"><div id="cobBox"></div>
 <details><summary><small>✏️ Editar texto da cobrança</small></summary>
 <textarea id="cobTxt" autocomplete="off" oninput="salvarCob()"></textarea></details></div>
+
+<details class="card"><summary><b>🖼 Fotos recebidas (<span id="fotosN">0</span>)</b></summary>
+<div id="fotosBox"></div></details>
 
 <details class="card" id="cadastro"><summary><b>➕ Cadastrar cliente e mensagem</b></summary>
 <div>
@@ -352,7 +355,7 @@ function cobUrl(c){var n=limpa(c.fone);return 'whatsapp://send?'+(n?'phone='+n+'
 function fotoOk(id){var cs=lerK(KC);cs.forEach(function(c){if(c.id===id)c.aguarda=false});gravarK(KC,cs);lista()}
 function cobUI(){var es=lerK(KE),cs=lerK(KC),E=mapaE(es),aw=cs.filter(function(c){return c.aguarda});
   $('cobBox').innerHTML=aw.length?'<h2>🔔 Aguardando foto ('+aw.length+')</h2>'+aw.map(function(c){var e=E[c.eid];
-    return '<div class="cli"><div><b>'+esc(c.nome||c.fone)+'</b><br><small>'+(e?'Etapa '+esc(e.nome):'')+'</small></div><div class="acoes"><a href="'+cobUrl(c)+'">🔔</a><button onclick="fotoOk('+c.id+')">✅</button></div></div>'}).join('')+'<small>🔔 cobrar a foto · ✅ foto recebida</small>':'<small>🔔 Ninguém aguardando foto.</small>'}
+    return '<div class="cli"><div><b>'+esc(c.nome||c.fone)+'</b><br><small>'+(e?'Etapa '+esc(e.nome):'')+'</small></div><div class="acoes"><a href="'+cobUrl(c)+'">🔔</a><button onclick="fotoDe('+c.id+')">📷</button><button onclick="fotoOk('+c.id+')">✅</button></div></div>'}).join('')+'<small>🔔 cobrar · 📷 escolher a foto recebida e guardar · ✅ marcar recebida sem foto</small>':'<small>🔔 Ninguém aguardando foto.</small>';fotosUI(cs,E)}
 function marcar(id){var es=lerK(KE),cs=lerK(KC),E=mapaE(es),c=cs.filter(function(x){return x.id===id})[0],e=c&&E[c.eid];if(!e)return;
   c.env=e.data;c.aguarda=true;
   if(autoOn()&&cs.filter(function(x){return x.eid===e.id}).every(function(x){return x.env===e.data}))e.data=proxData(e.nome,e.data);
@@ -391,6 +394,8 @@ function fotoCompart(){if(!fotoBlobAtual)return;var a=new File([fotoBlobAtual],'
   if(navigator.canShare&&navigator.canShare({files:[a]}))navigator.share({files:[a]}).catch(function(){});else alert('Segure o dedo na foto e escolha Salvar.')}
 function fotoApagar(){if(!fotoIdAtual||!confirm('Apagar esta foto do app?'))return;var id=fotoIdAtual;
   idb(function(db){if(!db)return;var t=db.transaction('f','readwrite');t.objectStore('f').delete(id);t.oncomplete=function(){delete FOTOS[id];$('fotoBox').style.display='none';lista()}})}
+function fotosUI(cs,E){var l=cs.filter(function(c){return FOTOS[c.id]});$('fotosN').textContent=l.length;
+  $('fotosBox').innerHTML=l.length?l.map(function(c){var e=E[c.eid];return '<div class="cli"><div><b>'+esc(c.nome||c.fone)+'</b><br><small>'+(e?'Etapa '+esc(e.nome):'')+'</small></div><div class="acoes"><button onclick="fotoVer('+c.id+')">🖼</button></div></div>'}).join(''):'<small>Nenhuma foto guardada ainda. Use o 📷 do cliente.</small>'}
 function mudouData(){
   var novo=textoData($('data').value||iso(new Date())),a=$('aviso');
   if(ultData&&a.value.indexOf(ultData)>-1)a.value=a.value.split(ultData).join(novo);
