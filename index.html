@@ -60,6 +60,9 @@ summary{cursor:pointer;padding:2px 0}
 #cadastro .ic .btn{height:38px;font-size:18px;padding:0}
 .et summary{padding:4px 0}
 .et .eh{margin:8px 0 4px}
+select{flex:1;min-width:0;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:15px}
+#loteLista img{width:100px;height:100px;object-fit:cover;border-radius:10px;flex:0 0 100px}
+#loteLista .cli{gap:10px}
 </style>
 <link rel="apple-touch-icon" href="icone.png">
 <link rel="icon" href="icone.png">
@@ -70,7 +73,7 @@ summary{cursor:pointer;padding:2px 0}
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
-<header><h1>⚡ Aviso de Leitura</h1><button id="upd" onclick="atualizar()">🔄 v2.3</button></header>
+<header><h1>⚡ Aviso de Leitura</h1><button id="upd" onclick="atualizar()">🔄 v2.5</button></header>
 <main>
 <div id="fest" class="card">🎄 Boas festas e Feliz Ano Novo! 🎆</div>
 
@@ -82,10 +85,11 @@ summary{cursor:pointer;padding:2px 0}
 <div class="card" id="hojeBox"></div>
 
 <div class="card"><div id="cobBox"></div>
+<button class="btn" onclick="lotePick()">📷 Guardar várias fotos de uma vez</button>
 <details><summary><small>✏️ Editar texto da cobrança</small></summary>
 <textarea id="cobTxt" autocomplete="off" oninput="salvarCob()"></textarea></details></div>
 
-<details class="card"><summary><b>🖼 Fotos recebidas (<span id="fotosN">0</span>)</b></summary>
+<details class="card"><summary><b>🖼 Fotos para digitar (<span id="fotosN">0</span>)</b></summary>
 <div id="fotosBox"></div></details>
 
 <details class="card" id="cadastro"><summary><b>➕ Cadastrar cliente e mensagem</b></summary>
@@ -143,8 +147,17 @@ summary{cursor:pointer;padding:2px 0}
 <button class="btn" id="btnInst" onclick="instalar()">⬇ Instalar app</button></div>
 </main>
 <footer>Desenvolvido por Luís Ricardo de Almeida Siqueira<br>© 2026 Luís Ricardo de Almeida Siqueira — Todos os direitos reservados.</footer>
+<input type="file" id="fotoLote" accept="image/*" multiple hidden onchange="loteLer(this)">
+<div id="loteBox" style="display:none;position:fixed;inset:0;background:var(--bg);z-index:8;overflow:auto;padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(24px + env(safe-area-inset-bottom,0px))">
+<h2>📷 Guardar várias fotos</h2>
+<small>Toque na foto para ampliar. Escolha o cliente de cada uma. Fotos sem cliente escolhido são ignoradas.</small>
+<div id="loteLista"></div>
+<p id="loteMsg" style="color:var(--mut);text-align:center"></p>
+<button class="btn" onclick="loteSalvar()">Guardar fotos</button>
+<button class="btn sec" onclick="loteFechar()">Cancelar</button>
+</div>
 <input type="file" id="fotoCli" accept="image/*" hidden onchange="fotoPronta(this)">
-<div id="fotoBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9;padding:16px;text-align:center;overflow:auto"><p style="color:#fff">Segure o dedo na foto e escolha Salvar</p><img id="fotoOut" alt="Foto com endereço" style="max-width:100%"><button class="btn" onclick="fotoCompart()">📤 Compartilhar / salvar</button><button class="btn sec" id="fotoDel" onclick="fotoApagar()">🗑 Apagar do app</button><button class="btn sec" onclick="$('fotoBox').style.display='none'">Fechar</button></div>
+<div id="fotoBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:9;padding:16px;text-align:center;overflow:auto"><p style="color:#fff">Segure o dedo na foto e escolha Salvar</p><img id="fotoOut" alt="Foto com endereço" style="max-width:100%"><button class="btn" onclick="fotoCompart()">📤 Compartilhar / salvar</button><button class="btn sec" id="fotoDel" onclick="fotoApagar()">✔ Já digitei, apagar do app</button><button class="btn sec" onclick="$('fotoBox').style.display='none'">Fechar</button></div>
 
 <script>
 var arq=null,ultData='';
@@ -322,8 +335,7 @@ function fotoPronta(inp){var f=inp.files&&inp.files[0],c=lerK(KC).filter(functio
     var t=c.nome||c.fone,fs=Math.max(28,Math.round(w/16));x.font='bold '+fs+'px system-ui,-apple-system,sans-serif';
     while(x.measureText(t).width>w-40&&fs>16){fs-=2;x.font='bold '+fs+'px system-ui,-apple-system,sans-serif'}
     var bh=Math.round(fs*1.9);x.fillStyle='rgba(0,0,0,.68)';x.fillRect(0,h-bh,w,bh);x.fillStyle='#fff';x.textBaseline='middle';x.fillText(t,20,h-bh/2);
-    cv.toBlob(function(b){fotoSalvar(fotoId,b);var a=new File([b],'leitura-'+t.replace(/[^\w]+/g,'-')+'.jpg',{type:'image/jpeg'});
-      if(navigator.canShare&&navigator.canShare({files:[a]}))navigator.share({files:[a]}).catch(function(e){if(!e||e.name!=='AbortError')mostraFoto(b)});else mostraFoto(b)},'image/jpeg',.9)};
+    cv.toBlob(function(b){fotoSalvar(fotoId,b);alert('Foto guardada no app, com o endereço escrito. Ela fica em "Fotos para digitar" até você marcar como digitada.')},'image/jpeg',.9)};
   im.src=URL.createObjectURL(f)}
 function resumoOcr(t){var c=parseCal(t),ks=Object.keys(c).sort(function(a,b){return a-b}),cnt={},best=0,bn=0,m=$('calMsg');
   if(!ks.length){m.textContent='Não achei datas na foto. Tente uma foto mais reta e nítida.';return}
@@ -355,7 +367,7 @@ function cobUrl(c){var n=limpa(c.fone);return 'whatsapp://send?'+(n?'phone='+n+'
 function fotoOk(id){var cs=lerK(KC);cs.forEach(function(c){if(c.id===id)c.aguarda=false});gravarK(KC,cs);lista()}
 function cobUI(){var es=lerK(KE),cs=lerK(KC),E=mapaE(es),aw=cs.filter(function(c){return c.aguarda});
   $('cobBox').innerHTML=aw.length?'<h2>🔔 Aguardando foto ('+aw.length+')</h2>'+aw.map(function(c){var e=E[c.eid];
-    return '<div class="cli"><div><b>'+esc(c.nome||c.fone)+'</b><br><small>'+(e?'Etapa '+esc(e.nome):'')+'</small></div><div class="acoes"><a href="'+cobUrl(c)+'">🔔</a><button onclick="fotoDe('+c.id+')">📷</button><button onclick="fotoOk('+c.id+')">✅</button></div></div>'}).join('')+'<small>🔔 cobrar · 📷 escolher a foto recebida e guardar · ✅ marcar recebida sem foto</small>':'<small>🔔 Ninguém aguardando foto.</small>';fotosUI(cs,E)}
+    return '<div class="cli"><div><b>'+esc(c.nome||c.fone)+'</b><br><small>'+(e?'Etapa '+esc(e.nome):'')+'</small></div><div class="acoes"><a href="'+cobUrl(c)+'">🔔</a><button onclick="recebida('+c.id+')">✅</button></div></div>'}).join('')+'<small>🔔 cobrar · ✅ foto recebida (guarda a foto no app)</small>':'<small>🔔 Ninguém aguardando foto.</small>';fotosUI(cs,E)}
 function marcar(id){var es=lerK(KE),cs=lerK(KC),E=mapaE(es),c=cs.filter(function(x){return x.id===id})[0],e=c&&E[c.eid];if(!e)return;
   c.env=e.data;c.aguarda=true;
   if(autoOn()&&cs.filter(function(x){return x.eid===e.id}).every(function(x){return x.env===e.data}))e.data=proxData(e.nome,e.data);
@@ -392,10 +404,38 @@ function mostraFoto(b,id){fotoBlobAtual=b;fotoIdAtual=id||0;$('fotoOut').src=URL
 function fotoVer(id){idb(function(db){if(!db)return;var q=db.transaction('f').objectStore('f').get(id);q.onsuccess=function(){if(q.result)mostraFoto(q.result.blob,id)}})}
 function fotoCompart(){if(!fotoBlobAtual)return;var a=new File([fotoBlobAtual],'leitura.jpg',{type:'image/jpeg'});
   if(navigator.canShare&&navigator.canShare({files:[a]}))navigator.share({files:[a]}).catch(function(){});else alert('Segure o dedo na foto e escolha Salvar.')}
-function fotoApagar(){if(!fotoIdAtual||!confirm('Apagar esta foto do app?'))return;var id=fotoIdAtual;
-  idb(function(db){if(!db)return;var t=db.transaction('f','readwrite');t.objectStore('f').delete(id);t.oncomplete=function(){delete FOTOS[id];$('fotoBox').style.display='none';lista()}})}
 function fotosUI(cs,E){var l=cs.filter(function(c){return FOTOS[c.id]});$('fotosN').textContent=l.length;
-  $('fotosBox').innerHTML=l.length?l.map(function(c){var e=E[c.eid];return '<div class="cli"><div><b>'+esc(c.nome||c.fone)+'</b><br><small>'+(e?'Etapa '+esc(e.nome):'')+'</small></div><div class="acoes"><button onclick="fotoVer('+c.id+')">🖼</button></div></div>'}).join(''):'<small>Nenhuma foto guardada ainda. Use o 📷 do cliente.</small>'}
+  $('fotosBox').innerHTML=l.length?l.map(function(c){var e=E[c.eid];return '<div class="cli"><div><b>'+esc(c.nome||c.fone)+'</b><br><small>'+(e?'Etapa '+esc(e.nome):'')+'</small></div><div class="acoes"><button onclick="fotoVer('+c.id+')">🖼</button><button onclick="digitada('+c.id+')" style="font-size:14px">✔ digitada</button></div></div>'}).join(''):'<small>Nenhuma foto guardada. Ao marcar ✅ foto recebida, ela fica aqui até você digitar a leitura.</small>'}
+function digitada(id){if(!confirm('Já digitou esta leitura? A foto será apagada do app para liberar espaço.'))return;
+  idb(function(db){if(!db)return;var t=db.transaction('f','readwrite');t.objectStore('f').delete(id);t.oncomplete=function(){delete FOTOS[id];$('fotoBox').style.display='none';lista()}})}
+function fotoApagar(){if(fotoIdAtual)digitada(fotoIdAtual)}
+function recebida(id){if(confirm('Guardar a foto no app até você digitar a leitura?\n\nOK = escolher a foto agora\nCancelar = marcar como recebida sem guardar a foto'))fotoDe(id);else fotoOk(id)}
+var LOTE=[];
+function carimbar(f,t,cb){var u=URL.createObjectURL(f),im=new Image();im.onload=function(){
+  var s=Math.min(1,1600/Math.max(im.width,im.height)),w=Math.round(im.width*s),hh=Math.round(im.height*s),cv=document.createElement('canvas');
+  cv.width=w;cv.height=hh;var x=cv.getContext('2d');x.drawImage(im,0,0,w,hh);
+  var fs=Math.max(28,Math.round(w/16));x.font='bold '+fs+'px system-ui,-apple-system,sans-serif';
+  while(x.measureText(t).width>w-40&&fs>16){fs-=2;x.font='bold '+fs+'px system-ui,-apple-system,sans-serif'}
+  var bh=Math.round(fs*1.9);x.fillStyle='rgba(0,0,0,.68)';x.fillRect(0,hh-bh,w,bh);x.fillStyle='#fff';x.textBaseline='middle';x.fillText(t,20,hh-bh/2);
+  URL.revokeObjectURL(u);cv.toBlob(cb,'image/jpeg',.9)};im.onerror=function(){cb(null)};im.src=u}
+function lotePick(){var i=$('fotoLote');i.value='';i.click()}
+function loteLer(inp){var fs=inp.files;if(!fs||!fs.length)return;LOTE=[];
+  for(var i=0;i<fs.length;i++)LOTE.push({f:fs[i],u:URL.createObjectURL(fs[i]),c:0});loteUI()}
+function loteUI(){var cs=lerK(KC),E=mapaE(lerK(KE)),aw=cs.filter(function(c){return c.aguarda}),ot=cs.filter(function(c){return !c.aguarda});
+  function opt(c){var e=E[c.eid];return '<option value="'+c.id+'">'+esc(c.nome||c.fone)+(e?' · Etapa '+esc(e.nome):'')+'</option>'}
+  var ops='<option value="0">— escolher cliente —</option>'+(aw.length?'<optgroup label="Aguardando foto">'+aw.map(opt).join('')+'</optgroup>':'')+(ot.length?'<optgroup label="Outros clientes">'+ot.map(opt).join('')+'</optgroup>':'');
+  $('loteLista').innerHTML=LOTE.map(function(p,i){return '<div class="cli"><img src="'+p.u+'" alt="Foto '+(i+1)+'" onclick="mostraFoto(LOTE['+i+'].f)"><select onchange="LOTE['+i+'].c=+this.value">'+ops+'</select></div>'}).join('');
+  $('loteMsg').textContent=LOTE.length+' foto(s) escolhida(s)';$('loteBox').style.display='block'}
+function loteFechar(){$('loteBox').style.display='none';LOTE=[]}
+function loteSalvar(){var itens=LOTE.filter(function(p){return p.c}),n=0;
+  if(!itens.length){alert('Escolha o cliente de pelo menos uma foto.');return}
+  $('loteMsg').textContent='Guardando...';
+  (function prox(){var p=itens.shift();
+    if(!p){$('loteBox').style.display='none';LOTE=[];lista();alert(n+' foto(s) guardada(s) em "Fotos para digitar".');return}
+    var c=lerK(KC).filter(function(x){return x.id===p.c})[0];if(!c){prox();return}
+    carimbar(p.f,c.nome||c.fone,function(b){if(!b){prox();return}
+      idb(function(db){if(!db){prox();return}var t=db.transaction('f','readwrite');t.objectStore('f').put({blob:b,ts:Date.now()},c.id);
+        t.oncomplete=function(){db.close();FOTOS[c.id]=1;var cs2=lerK(KC);cs2.forEach(function(x){if(x.id===c.id)x.aguarda=false});gravarK(KC,cs2);n++;prox()}})})})()}
 function mudouData(){
   var novo=textoData($('data').value||iso(new Date())),a=$('aviso');
   if(ultData&&a.value.indexOf(ultData)>-1)a.value=a.value.split(ultData).join(novo);
