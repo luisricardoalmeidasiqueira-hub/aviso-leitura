@@ -63,6 +63,7 @@ summary{cursor:pointer;padding:2px 0}
 select{flex:1;min-width:0;padding:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font-size:15px}
 #loteLista img{width:100px;height:100px;object-fit:cover;border-radius:10px;flex:0 0 100px}
 #loteLista .cli{gap:10px}
+.cli .acoes{display:grid;grid-template-columns:repeat(3,auto);gap:6px;justify-content:end}
 </style>
 <link rel="apple-touch-icon" href="icone.png">
 <link rel="icon" href="icone.png">
@@ -73,7 +74,7 @@ select{flex:1;min-width:0;padding:10px;border:1px solid var(--bd);border-radius:
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
-<header><h1>⚡ Aviso de Leitura</h1><button id="upd" onclick="atualizar()">🔄 v2.5</button></header>
+<header><h1>⚡ Aviso de Leitura</h1><button id="upd" onclick="atualizar()">🔄 v2.7</button></header>
 <main>
 <div id="fest" class="card">🎄 Boas festas e Feliz Ano Novo! 🎆</div>
 
@@ -128,7 +129,7 @@ select{flex:1;min-width:0;padding:10px;border:1px solid var(--bd);border-radius:
 <label>📋 Clientes por etapa</label>
 <div id="listaBox"></div>
 <button class="btn sec" onclick="reagendarPassados()">🔁 Passar quem já foi para o próximo mês</button>
-<small style="color:var(--mut)">💬 enviar · 🔁 próximo mês · 🗑 excluir</small>
+<small style="color:var(--mut)">💬 enviar · 📷 foto · 📤 compartilhar contato · ✏️ editar · 🔁 próximo mês · 🗑 excluir</small>
 <label style="display:flex;gap:8px;align-items:center;color:var(--tx);font-size:14px"><input type="checkbox" id="autoMes" onchange="salvarAuto()" style="width:auto"> Passar a etapa para o próximo mês assim que todos forem avisados</label>
 </div>
 <details class="card"><summary><b>📆 Calendário de leituras</b></summary>
@@ -266,7 +267,7 @@ function lista(){
     var l0=cs.filter(function(c){return c.eid===e.id}),k0=l0.filter(function(c){return e.data&&c.env===e.data}).length;
     s+='<details class="et" ontoggle="abre('+e.id+',this.open)"'+(ABERTAS[e.id]?' open':'')+'><summary><b>Etapa '+esc(e.nome)+'</b> <span style="color:var(--mut)">· '+(e.data?br(e.data):'sem data')+' · '+k0+'/'+l0.length+' ✓</span></summary><div class="eh"><input class="dt" type="date" value="'+(e.data||'')+'" onchange="setDataEtapa('+e.id+',this.value)"><div class="acoes"><button onclick="mesEtapa('+e.id+')">🔁</button><button onclick="excluirEtapa('+e.id+')">🗑</button></div></div>'+statusEtapa(e,cs);
     cs.filter(function(c){return c.eid===e.id}).forEach(function(c){var ok=e.data&&c.env===e.data;
-      s+='<div class="cli"><div><b>'+esc(c.nome||c.fone)+'</b><br><small>'+esc(c.fone)+'</small> <button class="chip" onclick="alternaEnv('+c.id+')">'+(ok?'✓ enviado':'○ pendente')+'</button></div><div class="acoes"><a href="'+waUrl(c,e)+'" onclick="marcar('+c.id+')">💬</a><button onclick="fotoDe('+c.id+')">📷</button>'+(FOTOS[c.id]?'<button onclick="fotoVer('+c.id+')">🖼</button>':'')+'<button onclick="editarCli('+c.id+')">✏️</button><button onclick="excluirCli('+c.id+')">🗑</button></div></div>'});
+      s+='<div class="cli"><div><b>'+esc(c.nome||c.fone)+'</b><br><small>'+esc(c.fone)+'</small> <button class="chip" onclick="alternaEnv('+c.id+')">'+(ok?'✓ enviado':'○ pendente')+'</button></div><div class="acoes"><a href="'+waUrl(c,e)+'" onclick="marcar('+c.id+')">💬</a><button onclick="fotoDe('+c.id+')">📷</button>'+(FOTOS[c.id]?'<button onclick="fotoVer('+c.id+')">🖼</button>':'')+'<button onclick="compartilharCli('+c.id+')">📤</button><button onclick="editarCli('+c.id+')">✏️</button><button onclick="excluirCli('+c.id+')">🗑</button></div></div>'});
     s+='</details>';
   });
   $('listaBox').innerHTML=s||'<small>Nenhum cliente salvo ainda.</small>';
@@ -300,7 +301,8 @@ function parseCal(t){var cal={};String(t).split(/\r?\n/).forEach(function(l){
   cal[k]=(cal[k]||[]).concat(out)});
   Object.keys(cal).forEach(function(k){cal[k]=cal[k].filter(function(d,i,a){return a.indexOf(d)===i}).sort()});return cal}
 function getCal(){var c=parseCal(CALTXT),s='';try{s=localStorage.getItem(KCAL)||''}catch(e){}
-  if(s){var n=parseCal(s);Object.keys(n).forEach(function(k){c[k]=(c[k]||[]).concat(n[k]).filter(function(d,i,a){return a.indexOf(d)===i}).sort()})}return c}
+  if(s){var n=parseCal(s);Object.keys(n).forEach(function(k){c[k]=(c[k]||[]).concat(n[k]).filter(function(d,i,a){return a.indexOf(d)===i}).sort()})}
+  PROVUSO=false;var pv=parseCal(PROV);Object.keys(pv).forEach(function(k){var l=c[k]||[];pv[k].forEach(function(d){if(!l.some(function(x){return x.slice(0,7)===d.slice(0,7)})){l=l.concat(d);PROVUSO=true}});c[k]=l.sort()});return c}
 function etapaNum(n){var m=String(n).match(/\d+/);return m?String(parseInt(m[0],10)):''}
 function proxData(nome,cur){var l=getCal()[etapaNum(nome)]||[],o=new Date();o.setDate(o.getDate()-1);var ont=iso(o),thr=cur&&cur>ont?cur:ont;
   return l.filter(function(d){return d>thr})[0]||(cur?mais(cur):'')}
@@ -313,12 +315,12 @@ function reagendarPassados(){var n=autoAvanca();lista();st(n?'Etapas passadas pa
 function dbr(d){var p=d.split('-');return p[2]+'/'+p[1]+'/'+p[0].slice(2)}
 function calUI(){var c=getCal(),ks=Object.keys(c).sort(function(a,b){return a-b}),u='';
   ks.forEach(function(k){var l=c[k];if(l.length&&l[l.length-1]>u)u=l[l.length-1]});
-  $('calInfo').textContent=ks.length+' etapas · última data: '+(u?dbr(u):'-');
+  $('calInfo').textContent=ks.length+' etapas · última data: '+(u?dbr(u):'-')+(PROVUSO?' · ⚠ janeiro/2027 provisório (a partir de 05/01/27) até chegar o calendário oficial':'');
   $('calVer').innerHTML=ks.map(function(k){return '<div class="cal"><b>'+k+'</b> '+c[k].map(dbr).join(' · ')+'</div>'}).join('')}
 function importarCal(){var t=$('calTxt').value,n=Object.keys(parseCal(t)).length;
   if(!n){alert('Não encontrei datas. Cole as linhas com a etapa e as datas.');return}
   try{localStorage.setItem(KCAL,(localStorage.getItem(KCAL)||'')+'\n'+t)}catch(e){}
-  $('calTxt').value='';calUI();autoAvanca();lista();alert('Calendário atualizado: '+n+' etapas.')}
+  $('calTxt').value='';try{localStorage.removeItem('avisoleitura_calver')}catch(e){}migraCal();calUI();autoAvanca();lista();alert('Calendário atualizado: '+n+' etapas.')}
 function resetCal(){if(!confirm('Voltar ao calendário original e apagar o que foi colado?'))return;
   try{localStorage.removeItem(KCAL)}catch(e){}calUI()}
 function editarCli(id){var cs=lerK(KC),c=cs.filter(function(x){return x.id===id})[0];if(!c)return;
@@ -388,11 +390,11 @@ function compartilharApp(){var u=location.href.split('#')[0],d={title:'Aviso de 
   alert(ok?'Link copiado! Cole numa conversa para enviar.':'Copie o endereço do navegador para enviar.')}
 var ABERTAS={};try{ABERTAS=JSON.parse(sessionStorage.getItem('avisoleitura_abertas')||'{}')}catch(e){}
 function abre(id,o){if(o)ABERTAS[id]=1;else delete ABERTAS[id];try{sessionStorage.setItem('avisoleitura_abertas',JSON.stringify(ABERTAS))}catch(e){}}
-var CALVER='2026-12-02';
+var CALVER='2026-12-05';
 function migraCal(){var v='';try{v=localStorage.getItem('avisoleitura_calver')||''}catch(e){}if(v===CALVER)return;
   var cal=getCal(),es=lerK(KE),cs=lerK(KC);
   es.forEach(function(e){var l=cal[etapaNum(e.nome)]||[];
-    if(e.data&&e.data.slice(0,7)==='2026-12'){var nd=l.filter(function(d){return d.slice(0,7)==='2026-12'})[0];
+    var mm=e.data?e.data.slice(0,7):'';if(mm&&mm>='2026-12'){var nd=l.filter(function(d){return d.slice(0,7)===mm})[0];
       if(nd&&nd!==e.data){cs.forEach(function(c){if(c.eid===e.id&&c.env===e.data)c.env=nd});e.data=nd}}});
   gravarK(KE,es);gravarK(KC,cs);try{localStorage.setItem('avisoleitura_calver',CALVER)}catch(e){}}
 var FOTOS={},fotoBlobAtual=null,fotoIdAtual=0;
@@ -436,6 +438,35 @@ function loteSalvar(){var itens=LOTE.filter(function(p){return p.c}),n=0;
     carimbar(p.f,c.nome||c.fone,function(b){if(!b){prox();return}
       idb(function(db){if(!db){prox();return}var t=db.transaction('f','readwrite');t.objectStore('f').put({blob:b,ts:Date.now()},c.id);
         t.oncomplete=function(){db.close();FOTOS[c.id]=1;var cs2=lerK(KC);cs2.forEach(function(x){if(x.id===c.id)x.aguarda=false});gravarK(KC,cs2);n++;prox()}})})})()}
+function copiaTxt(t){var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
+  var ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(ta);alert(ok?'Contato copiado! Cole numa conversa.':'Não consegui copiar.')}
+function compartilharCli(id){var c=lerK(KC).filter(function(x){return x.id===id})[0];if(!c)return;
+  var e=mapaE(lerK(KE))[c.eid],n=limpa(c.fone),nome=c.nome||c.fone,nota=e?('Etapa '+e.nome+(e.data?' - leitura '+br(e.data):'')):'';
+  var txt=nome+(c.fone?'\nWhatsApp: '+c.fone:'')+(nota?'\n'+nota:'');
+  var vcf='BEGIN:VCARD\r\nVERSION:3.0\r\nFN:'+nome+'\r\n'+(n?'TEL;TYPE=CELL:+'+n+'\r\n':'')+(nota?'NOTE:'+nota+'\r\n':'')+'END:VCARD\r\n';
+  try{var f=new File([vcf],nome.replace(/[^\w]+/g,'-')+'.vcf',{type:'text/vcard'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return}}catch(er){}
+  if(navigator.share){navigator.share({text:txt}).catch(function(){});return}
+  copiaTxt(txt)}
+var PROVUSO=false;
+var PROV=`01 05/01/27
+02 06/01/27
+03 07/01/27
+04 08/01/27
+05 11/01/27
+06 12/01/27
+07 13/01/27
+08 14/01/27
+09 15/01/27
+10 18/01/27
+11 19/01/27
+12 20/01/27
+13 21/01/27
+14 22/01/27
+15 25/01/27
+16 26/01/27
+17 27/01/27
+18 28/01/27`;
 function mudouData(){
   var novo=textoData($('data').value||iso(new Date())),a=$('aviso');
   if(ultData&&a.value.indexOf(ultData)>-1)a.value=a.value.split(ultData).join(novo);
