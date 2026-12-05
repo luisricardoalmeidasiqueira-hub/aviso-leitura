@@ -74,7 +74,7 @@ select{flex:1;min-width:0;padding:10px;border:1px solid var(--bd);border-radius:
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
-<header><h1>⚡ Aviso de Leitura</h1><button id="upd" onclick="atualizar()">🔄 v2.7</button></header>
+<header><h1>⚡ Aviso de Leitura</h1><button id="upd" onclick="atualizar()">🔄 v2.8</button></header>
 <main>
 <div id="fest" class="card">🎄 Boas festas e Feliz Ano Novo! 🎆</div>
 
@@ -443,8 +443,8 @@ function copiaTxt(t){var ta=document.createElement('textarea');ta.value=t;ta.sty
 function compartilharCli(id){var c=lerK(KC).filter(function(x){return x.id===id})[0];if(!c)return;
   var e=mapaE(lerK(KE))[c.eid],n=limpa(c.fone),nome=c.nome||c.fone,nota=e?('Etapa '+e.nome+(e.data?' - leitura '+br(e.data):'')):'';
   var txt=nome+(c.fone?'\nWhatsApp: '+c.fone:'')+(nota?'\n'+nota:'');
-  var vcf='BEGIN:VCARD\r\nVERSION:3.0\r\nFN:'+nome+'\r\n'+(n?'TEL;TYPE=CELL:+'+n+'\r\n':'')+(nota?'NOTE:'+nota+'\r\n':'')+'END:VCARD\r\n';
-  try{var f=new File([vcf],nome.replace(/[^\w]+/g,'-')+'.vcf',{type:'text/vcard'});
+  var vc=function(s){return String(s).replace(/([\\;,])/g,'\\$1')},vcf='BEGIN:VCARD\r\nVERSION:3.0\r\nN:;'+vc(nome)+';;;\r\nFN:'+vc(nome)+'\r\n'+(n?'TEL;TYPE=CELL:+'+n+'\r\n':'')+(nota?'NOTE:'+vc(nota)+'\r\n':'')+'END:VCARD\r\n';
+  try{var f=new File([vcf],nome.replace(/[\\\/:*?"<>|]+/g,'').trim()+'.vcf',{type:'text/vcard'});
     if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(function(){});return}}catch(er){}
   if(navigator.share){navigator.share({text:txt}).catch(function(){});return}
   copiaTxt(txt)}
