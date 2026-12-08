@@ -64,6 +64,14 @@ select{flex:1;min-width:0;padding:10px;border:1px solid var(--bd);border-radius:
 #loteLista img{width:100px;height:100px;object-fit:cover;border-radius:10px;flex:0 0 100px}
 #loteLista .cli{gap:10px}
 .cli .acoes{display:grid;grid-template-columns:repeat(3,auto);gap:6px;justify-content:end}
+body{font-size:14.5px}
+h2{font-size:15px;margin:0 0 6px}
+#sauda{font-size:19px}
+header h1{font-size:17px}
+.btn{font-size:14.5px;padding:11px}
+.cli b{font-size:14px}
+small{font-size:12px}
+summary{font-size:14.5px}
 </style>
 <link rel="apple-touch-icon" href="icone.png">
 <link rel="icon" href="icone.png">
@@ -74,13 +82,14 @@ select{flex:1;min-width:0;padding:10px;border:1px solid var(--bd);border-radius:
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
-<header><h1>⚡ Aviso de Leitura</h1><button id="upd" onclick="atualizar()">🔄 v2.8</button></header>
+<header><h1>⚡ Aviso de Leitura</h1><button id="upd" onclick="atualizar()">🔄 v2.9</button></header>
 <main>
 <div id="fest" class="card">🎄 Boas festas e Feliz Ano Novo! 🎆</div>
 
 <div class="card">
 <p id="sauda"></p>
 <div id="hoje" style="color:var(--mut);font-size:14px"></div>
+<div id="bkAviso" style="font-size:12px;color:var(--mut);margin-top:4px"></div>
 </div>
 
 <div class="card" id="hojeBox"></div>
@@ -124,9 +133,17 @@ select{flex:1;min-width:0;padding:10px;border:1px solid var(--bd);border-radius:
 </div>
 <small style="display:block;text-align:center;margin-top:8px">📤 compartilhar · 📋 copiar · 💬 WhatsApp · 🔗 se o 💬 não abrir</small>
 <p id="st"></p>
-</div></details>
+</div>
+<details style="margin-top:10px"><summary><small>📥 Cadastrar vários de uma vez</small></summary>
+<label for="lote2">Um cliente por linha: endereço; WhatsApp; etapa</label>
+<textarea id="lote2" placeholder="Rua Dr. Pereira 120; 15 99999-0000; 4&#10;Praça Matriz 81; 15 98888-1111; 1"></textarea>
+<label for="etapaPad">Etapa padrão (para as linhas sem etapa)</label>
+<input id="etapaPad" placeholder="Ex.: 4">
+<button class="btn" onclick="cadLote()">Cadastrar todos</button>
+</details></details>
 <div class="card">
 <label>📋 Clientes por etapa</label>
+<input id="busca" type="search" placeholder="🔍 Buscar cliente (endereço, nome ou telefone)" oninput="buscar(this.value)" style="margin:6px 0 8px">
 <div id="listaBox"></div>
 <button class="btn sec" onclick="reagendarPassados()">🔁 Passar quem já foi para o próximo mês</button>
 <small style="color:var(--mut)">💬 enviar · 📷 foto · 📤 compartilhar contato · ✏️ editar · 🔁 próximo mês · 🗑 excluir</small>
@@ -142,6 +159,18 @@ select{flex:1;min-width:0;padding:10px;border:1px solid var(--bd);border-radius:
 <textarea id="calTxt" placeholder="01 02/01/27 02/02/27 ..."></textarea>
 <button class="btn" onclick="importarCal()">Atualizar calendário</button>
 <button class="btn sec" onclick="resetCal()">Voltar ao calendário original</button>
+</details>
+<details class="card"><summary><b>📊 Resumo do mês</b></summary><div id="resumoBox"></div></details>
+<details class="card"><summary><b>💾 Backup e ajustes</b></summary>
+<p id="bkInfo" style="color:var(--mut);font-size:13px"></p>
+<button class="btn" onclick="exportar()">💾 Exportar backup (clientes e textos)</button>
+<button class="btn sec" onclick="$('bkFile').click()">📂 Importar backup</button>
+<input type="file" id="bkFile" accept=".json,application/json" hidden onchange="importar(this)">
+<details style="margin-top:8px"><summary><small>Copiar ou colar o backup como texto</small></summary>
+<textarea id="bkTxt"></textarea><button class="btn sec" onclick="importarTxt()">Restaurar do texto</button></details>
+<label>Tamanho das letras</label>
+<div style="display:flex;gap:8px"><button class="btn sec" style="margin-top:0" onclick="zoomLetras(-0.05)">A−</button><button class="btn sec" style="margin-top:0" onclick="zoomLetras(0.05)">A+</button></div>
+<small>As fotos guardadas não entram no backup.</small>
 </details>
 <div class="card"><h2>📲 Compartilhar e instalar</h2>
 <button class="btn sec" onclick="compartilharApp()">📲 Compartilhar app</button>
@@ -231,7 +260,6 @@ function lerK(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){r
 function gravarK(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){st('Não foi possível salvar neste navegador.')}}
 function mapaE(es){var m={};es.forEach(function(e){m[e.id]=e});return m}
 function mais(v){var p=v.split('-'),y=+p[0],m=+p[1],d=+p[2],l=new Date(y,m+1,0).getDate();return iso(new Date(y,m,Math.min(d,l)))}
-function pend(c,E){var e=E[c.eid];return !!(e&&e.data&&c.env!==e.data&&dif(e.data)>=0&&dif(e.data)<=1)}
 function msgCli(c,e){
   var t=ultData?$('aviso').value.split(ultData).join('{data}'):$('aviso').value;
   var x=textoData(e.data);
@@ -249,30 +277,15 @@ function salvarCli(){
   var es=lerK(KE),e=es.filter(function(x){return x.nome.toLowerCase()===en.toLowerCase()})[0];
   if(!e){e={id:Date.now(),nome:en,data:$('data').value};es.push(e)}else e.data=$('data').value;
   gravarK(KE,es);
-  var cs=lerK(KC);cs.push({id:Date.now()+1,nome:n,fone:f,eid:e.id,env:''});gravarK(KC,cs);
+  var cs=lerK(KC);
+  if(f&&cs.some(function(c){return limpa(c.fone)===limpa(f)})&&!confirm('Já existe um cliente com este WhatsApp. Cadastrar mesmo assim?'))return;
+  cs.push({id:Date.now()+1,nome:n,fone:f,eid:e.id,env:''});gravarK(KC,cs);
   $('nome').value='';$('fone').value='';gerar();lista();st('Cliente salvo na etapa '+e.nome+'!');
 }
 function setDataEtapa(id,v){var es=lerK(KE);es.forEach(function(e){if(e.id===id)e.data=v});gravarK(KE,es);lista()}
 function excluirCli(id){if(!confirm('Excluir este cliente da lista?'))return;gravarK(KC,lerK(KC).filter(function(x){return x.id!==id}));lista()}
 function excluirEtapa(id){if(!confirm('Excluir esta etapa e todos os clientes dela?'))return;
   gravarK(KE,lerK(KE).filter(function(e){return e.id!==id}));gravarK(KC,lerK(KC).filter(function(c){return c.eid!==id}));lista()}
-function lista(){
-  var es=lerK(KE),cs=lerK(KC),E=mapaE(es),hj=cs.filter(function(c){return pend(c,E)}),h=$('hojeBox');
-  h.innerHTML=hj.length?'<b>📣 '+hj.length+' aviso(s) para enviar hoje</b><a class="btn" style="text-align:center;text-decoration:none" href="'+waUrl(hj[0],E[hj[0].eid])+'" onclick="marcar('+hj[0].id+')">▶ Enviar o próximo ('+esc(hj[0].nome||hj[0].fone)+')</a>':'<b>✅ Nenhum aviso pendente para hoje</b>';
-  $('listaEt').innerHTML=es.map(function(e){return '<option value="'+esc(e.nome)+'">'}).join('');
-  var s='';
-  var ord=es.slice().sort(function(a,b){return (parseInt(etapaNum(a.nome),10)||999)-(parseInt(etapaNum(b.nome),10)||999)});
-  ord.forEach(function(e){
-    var tag=!e.data?'sem data':(dif(e.data)<0?'já passou, toque em 🔁':'leitura '+br(e.data));
-    var l0=cs.filter(function(c){return c.eid===e.id}),k0=l0.filter(function(c){return e.data&&c.env===e.data}).length;
-    s+='<details class="et" ontoggle="abre('+e.id+',this.open)"'+(ABERTAS[e.id]?' open':'')+'><summary><b>Etapa '+esc(e.nome)+'</b> <span style="color:var(--mut)">· '+(e.data?br(e.data):'sem data')+' · '+k0+'/'+l0.length+' ✓</span></summary><div class="eh"><input class="dt" type="date" value="'+(e.data||'')+'" onchange="setDataEtapa('+e.id+',this.value)"><div class="acoes"><button onclick="mesEtapa('+e.id+')">🔁</button><button onclick="excluirEtapa('+e.id+')">🗑</button></div></div>'+statusEtapa(e,cs);
-    cs.filter(function(c){return c.eid===e.id}).forEach(function(c){var ok=e.data&&c.env===e.data;
-      s+='<div class="cli"><div><b>'+esc(c.nome||c.fone)+'</b><br><small>'+esc(c.fone)+'</small> <button class="chip" onclick="alternaEnv('+c.id+')">'+(ok?'✓ enviado':'○ pendente')+'</button></div><div class="acoes"><a href="'+waUrl(c,e)+'" onclick="marcar('+c.id+')">💬</a><button onclick="fotoDe('+c.id+')">📷</button>'+(FOTOS[c.id]?'<button onclick="fotoVer('+c.id+')">🖼</button>':'')+'<button onclick="compartilharCli('+c.id+')">📤</button><button onclick="editarCli('+c.id+')">✏️</button><button onclick="excluirCli('+c.id+')">🗑</button></div></div>'});
-    s+='</details>';
-  });
-  $('listaBox').innerHTML=s||'<small>Nenhum cliente salvo ainda.</small>';
-  cobUI();
-}
 var KCAL='avisoleitura_calendario_v1';
 var CALTXT=`01 03/12/25 02/01/26 02/02/26 04/03/26 01/04/26 04/05/26 02/06/26 02/07/26 03/08/26 02/09/26 01/10/26 03/11/26 03/12/26
 02 04/12/25 05/01/26 03/02/26 05/03/26 02/04/26 05/05/26 03/06/26 03/07/26 04/08/26 03/09/26 02/10/26 04/11/26 04/12/26
@@ -354,11 +367,6 @@ function lerCalFoto(inp){var f=inp.files&&inp.files[0],m=$('calMsg');if(!f)retur
     }).then(function(t){$('calTxt').value=t.trim();resumoOcr(t)}).catch(function(){m.textContent='Não consegui ler a foto. Confira a internet ou cole as linhas na mão.'})};
     if(window.Tesseract)run();else{var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';sc.onload=run;sc.onerror=function(){m.textContent='Sem internet para carregar o leitor de fotos.'};document.head.appendChild(sc)}
   };im.src=URL.createObjectURL(f)}
-function statusEtapa(e,cs){var l=cs.filter(function(c){return c.eid===e.id});
-  if(!e.data)return '<small>Defina a data da leitura</small>';
-  if(dif(e.data)<0)return '<small>Já passou, toque em 🔁 para o próximo mês</small>';
-  if(l.length&&l.every(function(c){return c.env===e.data}))return '<small>✓ Todos avisados</small> <button class="chip" onclick="reenviar('+e.id+')">↩ reenviar</button>';
-  return ''}
 function reenviar(id){var cs=lerK(KC);cs.forEach(function(c){if(c.eid===id)c.env=''});gravarK(KC,cs);lista()}
 var COBR='Sou o Ricardo, da Neoenergia Elektro. Ainda não recebi a foto da leitura da sua conta de luz. Pode me enviar, por favor?';
 function autoOn(){try{return localStorage.getItem('avisoleitura_auto_v1')!=='0'}catch(e){return true}}
@@ -366,14 +374,9 @@ function salvarAuto(){try{localStorage.setItem('avisoleitura_auto_v1',$('autoMes
 function cobTxt(){var t='';try{t=localStorage.getItem('avisoleitura_cobranca_v1')||''}catch(e){}return t||COBR}
 function salvarCob(){try{localStorage.setItem('avisoleitura_cobranca_v1',$('cobTxt').value)}catch(e){}cobUI()}
 function cobUrl(c){var n=limpa(c.fone);return 'whatsapp://send?'+(n?'phone='+n+'&':'')+'text='+encodeURIComponent(saudacao()+(c.nome?', '+c.nome:'')+'! '+cobTxt())}
-function fotoOk(id){var cs=lerK(KC);cs.forEach(function(c){if(c.id===id)c.aguarda=false});gravarK(KC,cs);lista()}
 function cobUI(){var es=lerK(KE),cs=lerK(KC),E=mapaE(es),aw=cs.filter(function(c){return c.aguarda});
   $('cobBox').innerHTML=aw.length?'<h2>🔔 Aguardando foto ('+aw.length+')</h2>'+aw.map(function(c){var e=E[c.eid];
-    return '<div class="cli"><div><b>'+esc(c.nome||c.fone)+'</b><br><small>'+(e?'Etapa '+esc(e.nome):'')+'</small></div><div class="acoes"><a href="'+cobUrl(c)+'">🔔</a><button onclick="recebida('+c.id+')">✅</button></div></div>'}).join('')+'<small>🔔 cobrar · ✅ foto recebida (guarda a foto no app)</small>':'<small>🔔 Ninguém aguardando foto.</small>';fotosUI(cs,E)}
-function marcar(id){var es=lerK(KE),cs=lerK(KC),E=mapaE(es),c=cs.filter(function(x){return x.id===id})[0],e=c&&E[c.eid];if(!e)return;
-  c.env=e.data;c.aguarda=true;
-  if(autoOn()&&cs.filter(function(x){return x.eid===e.id}).every(function(x){return x.env===e.data}))e.data=proxData(e.nome,e.data);
-  gravarK(KC,cs);gravarK(KE,es);setTimeout(lista,400)}
+    return '<div class="cli"><div><b>'+esc(c.nome||c.fone)+'</b><br><small>'+(e?'Etapa '+esc(e.nome):'')+'</small></div><div class="acoes"><a href="'+cobUrl(c)+'" onclick="cobrou('+c.id+')">🔔</a><button onclick="recebida('+c.id+')">✅</button></div></div>'}).join('')+'<small>🔔 cobrar · ✅ foto recebida (guarda a foto no app)</small>':'<small>🔔 Ninguém aguardando foto.</small>';fotosUI(cs,E)}
 function alternaEnv(id){var es=lerK(KE),cs=lerK(KC),E=mapaE(es),c=cs.filter(function(x){return x.id===id})[0],e=c&&E[c.eid];if(!e)return;
   var ja=c.env===e.data;c.env=ja?'':e.data;c.aguarda=!ja;gravarK(KC,cs);lista()}
 var instPrompt=null;
@@ -389,7 +392,6 @@ function compartilharApp(){var u=location.href.split('#')[0],d={title:'Aviso de 
   var ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(ta);
   alert(ok?'Link copiado! Cole numa conversa para enviar.':'Copie o endereço do navegador para enviar.')}
 var ABERTAS={};try{ABERTAS=JSON.parse(sessionStorage.getItem('avisoleitura_abertas')||'{}')}catch(e){}
-function abre(id,o){if(o)ABERTAS[id]=1;else delete ABERTAS[id];try{sessionStorage.setItem('avisoleitura_abertas',JSON.stringify(ABERTAS))}catch(e){}}
 var CALVER='2026-12-05';
 function migraCal(){var v='';try{v=localStorage.getItem('avisoleitura_calver')||''}catch(e){}if(v===CALVER)return;
   var cal=getCal(),es=lerK(KE),cs=lerK(KC);
@@ -400,7 +402,7 @@ function migraCal(){var v='';try{v=localStorage.getItem('avisoleitura_calver')||
 var FOTOS={},fotoBlobAtual=null,fotoIdAtual=0;
 function idb(cb){try{var r=indexedDB.open('avisoleitura_fotos',1);r.onupgradeneeded=function(){r.result.createObjectStore('f')};r.onsuccess=function(){cb(r.result)};r.onerror=function(){cb(null)}}catch(e){cb(null)}}
 function fotoSalvar(id,b){idb(function(db){if(!db)return;var t=db.transaction('f','readwrite');t.objectStore('f').put({blob:b,ts:Date.now()},id);
-  t.oncomplete=function(){FOTOS[id]=1;var cs=lerK(KC);cs.forEach(function(c){if(c.id===id)c.aguarda=false});gravarK(KC,cs);lista()}})}
+  t.oncomplete=function(){FOTOS[id]=1;var cs=lerK(KC);cs.forEach(function(c){if(c.id===id){c.aguarda=false;logar(c,'foto')}});gravarK(KC,cs);lista()}})}
 function fotosCarregar(){idb(function(db){if(!db)return;var q=db.transaction('f').objectStore('f').getAllKeys();q.onsuccess=function(){FOTOS={};q.result.forEach(function(k){FOTOS[k]=1});lista()}})}
 function mostraFoto(b,id){fotoBlobAtual=b;fotoIdAtual=id||0;$('fotoOut').src=URL.createObjectURL(b);$('fotoDel').style.display=id?'block':'none';$('fotoBox').style.display='block'}
 function fotoVer(id){idb(function(db){if(!db)return;var q=db.transaction('f').objectStore('f').get(id);q.onsuccess=function(){if(q.result)mostraFoto(q.result.blob,id)}})}
@@ -437,7 +439,7 @@ function loteSalvar(){var itens=LOTE.filter(function(p){return p.c}),n=0;
     var c=lerK(KC).filter(function(x){return x.id===p.c})[0];if(!c){prox();return}
     carimbar(p.f,c.nome||c.fone,function(b){if(!b){prox();return}
       idb(function(db){if(!db){prox();return}var t=db.transaction('f','readwrite');t.objectStore('f').put({blob:b,ts:Date.now()},c.id);
-        t.oncomplete=function(){db.close();FOTOS[c.id]=1;var cs2=lerK(KC);cs2.forEach(function(x){if(x.id===c.id)x.aguarda=false});gravarK(KC,cs2);n++;prox()}})})})()}
+        t.oncomplete=function(){db.close();FOTOS[c.id]=1;var cs2=lerK(KC);cs2.forEach(function(x){if(x.id===c.id)x.aguarda=false});gravarK(KC,cs2);logar(c,'foto');n++;prox()}})})})()}
 function copiaTxt(t){var ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();
   var ok=false;try{ok=document.execCommand('copy')}catch(e){}document.body.removeChild(ta);alert(ok?'Contato copiado! Cole numa conversa.':'Não consegui copiar.')}
 function compartilharCli(id){var c=lerK(KC).filter(function(x){return x.id===id})[0];if(!c)return;
@@ -467,6 +469,82 @@ var PROV=`01 05/01/27
 16 26/01/27
 17 27/01/27
 18 28/01/27`;
+var KL='avisoleitura_log_v1',KBK='avisoleitura_backup_ts',BUSCA='';
+function logar(c,k){var l=lerK(KL),e=mapaE(lerK(KE))[c.eid];l.push({t:Date.now(),id:c.id,n:c.nome||c.fone,e:e?e.nome:'',k:k});if(l.length>500)l=l.slice(-500);gravarK(KL,l)}
+function pend(c,E){var e=E[c.eid];return !!(!c.sem&&e&&e.data&&c.env!==e.data&&dif(e.data)>=0&&dif(e.data)<=1)}
+function abre(id,o){ABERTAS[id]=o?1:0;try{sessionStorage.setItem('avisoleitura_abertas',JSON.stringify(ABERTAS))}catch(e){}}
+function marcarEnv(id,aguarda,k){var es=lerK(KE),cs=lerK(KC),E=mapaE(es),c=cs.filter(function(x){return x.id===id})[0],e=c&&E[c.eid];if(!e)return;
+  c.env=e.data;c.aguarda=aguarda;logar(c,k);
+  if(autoOn()&&cs.filter(function(x){return x.eid===e.id&&!x.sem}).every(function(x){return x.env===e.data}))e.data=proxData(e.nome,e.data);
+  gravarK(KC,cs);gravarK(KE,es);setTimeout(lista,400)}
+function marcar(id){marcarEnv(id,true,'aviso')}
+function jaTenho(id){marcarEnv(id,false,'ja');if(confirm('Guardar a foto no app para digitar depois?\n\nOK = escolher a foto agora\nCancelar = não guardar'))fotoDe(id)}
+function semAviso(id){var cs=lerK(KC);cs.forEach(function(c){if(c.id===id){if(!c.sem){if(!confirm('Não avisar mais este cliente? (por exemplo, ele já manda a foto sozinho)\n\nVocê pode voltar a avisar tocando em "sem aviso".'))return;c.sem=true}else c.sem=false}});gravarK(KC,cs);lista()}
+function fotoOk(id){var cs=lerK(KC);cs.forEach(function(c){if(c.id===id){c.aguarda=false;logar(c,'foto')}});gravarK(KC,cs);lista()}
+function cobrou(id){var c=lerK(KC).filter(function(x){return x.id===id})[0];if(c)logar(c,'cobranca');setTimeout(resumoUI,300)}
+function buscar(v){BUSCA=v;lista()}
+function statusEtapa(e,cs){var l=cs.filter(function(c){return c.eid===e.id&&!c.sem});
+  if(!e.data)return '<small>Defina a data da leitura</small>';
+  if(dif(e.data)<0)return '<small>Já passou, toque em 🔁 para o próximo mês</small>';
+  if(l.length&&l.every(function(c){return c.env===e.data}))return '<small>✓ Todos avisados</small> <button class="chip" onclick="reenviar('+e.id+')">↩ reenviar</button>';
+  return ''}
+function linhaCli(c,e){var ok=e.data&&c.env===e.data;
+  return '<div class="cli"'+(c.sem?' style="opacity:.6"':'')+'><div><b>'+esc(c.nome||c.fone)+'</b><br><small>'+esc(c.fone)+(BUSCA?' · Etapa '+esc(e.nome):'')+'</small> '+(c.sem?'<button class="chip" onclick="semAviso('+c.id+')">🚫 sem aviso</button>':'<button class="chip" onclick="alternaEnv('+c.id+')">'+(ok?'✓ enviado':'○ pendente')+'</button>')+'</div><div class="acoes"><a href="'+waUrl(c,e)+'" onclick="marcar('+c.id+')">💬</a><button onclick="fotoDe('+c.id+')">📷</button>'+(FOTOS[c.id]?'<button onclick="fotoVer('+c.id+')">🖼</button>':'')+'<button onclick="compartilharCli('+c.id+')">📤</button><button onclick="editarCli('+c.id+')">✏️</button><button onclick="excluirCli('+c.id+')">🗑</button></div></div>'}
+function hojeUI(cs,E){var hj=cs.filter(function(c){return pend(c,E)}),d0=new Date();d0.setHours(0,0,0,0);
+  var hoje=lerK(KL).filter(function(x){return x.k==='aviso'&&x.t>=d0.getTime()}).length;
+  var s='<h2>'+(hj.length?'📣 '+hj.length+' para enviar':'✅ Nenhum aviso pendente')+' <small style="font-weight:400;color:var(--mut)">· hoje: '+hoje+' enviado(s)</small></h2>';
+  if(hj.length){var c0=hj[0];
+    s+='<a class="btn" style="text-align:center;text-decoration:none" href="'+waUrl(c0,E[c0.eid])+'" onclick="marcar('+c0.id+')">▶ Enviar o próximo ('+esc(c0.nome||c0.fone)+')</a>'
+    +'<details style="margin-top:8px" ontoggle="abre(\'hoje\',this.open)"'+((ABERTAS.hoje!==undefined?ABERTAS.hoje:hj.length<=5)?' open':'')+'><summary><small>Ver todos ('+hj.length+')</small></summary>'
+    +hj.map(function(c){var e=E[c.eid];return '<div class="cli"><div><b>'+esc(c.nome||c.fone)+'</b><br><small>Etapa '+esc(e.nome)+' · leitura '+br(e.data)+'</small></div><div class="acoes"><a href="'+waUrl(c,e)+'" onclick="marcar('+c.id+')">💬</a><button onclick="jaTenho('+c.id+')">✅</button><button onclick="semAviso('+c.id+')">🚫</button></div></div>'}).join('')
+    +'<small>💬 enviar · ✅ já tenho a foto · 🚫 não avisar mais</small></details>'}
+  $('hojeBox').innerHTML=s}
+function lista(){var es=lerK(KE),cs=lerK(KC),E=mapaE(es),s='',q=BUSCA.trim().toLowerCase(),qd=q.replace(/\D/g,'');
+  hojeUI(cs,E);
+  $('listaEt').innerHTML=es.map(function(e){return '<option value="'+esc(e.nome)+'">'}).join('');
+  if(q){var r=cs.filter(function(c){return E[c.eid]&&((c.nome||'').toLowerCase().indexOf(q)>-1||(qd&&(c.fone||'').replace(/\D/g,'').indexOf(qd)>-1))});
+    s=r.length?r.map(function(c){return linhaCli(c,E[c.eid])}).join(''):'<small>Nenhum cliente encontrado.</small>'}
+  else{var ord=es.slice().sort(function(a,b){return (parseInt(etapaNum(a.nome),10)||999)-(parseInt(etapaNum(b.nome),10)||999)});
+    ord.forEach(function(e){var l0=cs.filter(function(c){return c.eid===e.id}),l1=l0.filter(function(c){return !c.sem}),k0=l1.filter(function(c){return e.data&&c.env===e.data}).length;
+      s+='<details class="et" ontoggle="abre('+e.id+',this.open)"'+(ABERTAS[e.id]?' open':'')+'><summary><b>Etapa '+esc(e.nome)+'</b> <span style="color:var(--mut)">· '+(e.data?br(e.data):'sem data')+' · '+k0+'/'+l1.length+' ✓</span></summary><div class="eh"><input class="dt" type="date" value="'+(e.data||'')+'" onchange="setDataEtapa('+e.id+',this.value)"><div class="acoes"><button onclick="mesEtapa('+e.id+')">🔁</button><button onclick="excluirEtapa('+e.id+')">🗑</button></div></div>'+statusEtapa(e,cs);
+      l0.forEach(function(c){s+=linhaCli(c,e)});s+='</details>'})}
+  $('listaBox').innerHTML=s||'<small>Nenhum cliente salvo ainda.</small>';
+  cobUI();resumoUI()}
+function cadLote(){var pad=$('etapaPad').value.trim(),es=lerK(KE),cs=lerK(KC),ok=0,ig=0,dup=0;
+  $('lote2').value.split(/\r?\n/).forEach(function(l){l=l.trim();if(!l)return;
+    var t=l.split(/[;\t|]+/).map(function(x){return x.trim()}).filter(Boolean),fone='',et='',nm=[];
+    t.forEach(function(x){if(!fone&&/^\+?[\d\s().-]{10,}$/.test(x)&&limpa(x))fone=x;else if(!et&&/^(etapa\s*)?\d{1,2}$/i.test(x))et=x.replace(/\D/g,'');else nm.push(x)});
+    et=et||pad;var nome=nm.join(' ');
+    if(!et||(!nome&&!fone)){ig++;return}
+    var e=es.filter(function(x){return x.nome.toLowerCase()===et.toLowerCase()})[0];
+    if(!e){e={id:Date.now()+es.length,nome:et,data:proxData(et,'')};es.push(e)}
+    if(cs.some(function(c){return c.eid===e.id&&c.nome===nome&&c.fone===fone})){dup++;return}
+    cs.push({id:Date.now()+1000+cs.length,nome:nome,fone:fone,eid:e.id,env:''});ok++});
+  gravarK(KE,es);gravarK(KC,cs);$('lote2').value='';lista();
+  alert(ok+' cadastrado(s)'+(dup?', '+dup+' repetido(s) ignorado(s)':'')+(ig?', '+ig+' linha(s) sem etapa ou sem dados ignorada(s)':'')+'.')}
+function resumoUI(){var l=lerK(KL),d=new Date(),m0=new Date(d.getFullYear(),d.getMonth(),1).getTime(),mes=l.filter(function(x){return x.t>=m0}),cs=lerK(KC);
+  function n(k){return mes.filter(function(x){return x.k===k}).length}
+  var nomes={aviso:'avisado',ja:'já tinha a foto',foto:'foto recebida',cobranca:'cobrado'};
+  var ult=mes.slice(-12).reverse().map(function(x){var q=new Date(x.t);return '<div class="cal">'+('0'+q.getDate()).slice(-2)+'/'+('0'+(q.getMonth()+1)).slice(-2)+' '+('0'+q.getHours()).slice(-2)+':'+('0'+q.getMinutes()).slice(-2)+' · '+(nomes[x.k]||x.k)+' · '+esc(x.n)+(x.e?' (etapa '+esc(x.e)+')':'')+'</div>'}).join('');
+  $('resumoBox').innerHTML='<div>📨 Avisos enviados: <b>'+n('aviso')+'</b></div><div>📷 Fotos recebidas: <b>'+n('foto')+'</b></div><div>✅ Já tinham a foto: <b>'+n('ja')+'</b></div><div>🔔 Cobranças: <b>'+n('cobranca')+'</b></div><div>⏳ Aguardando foto agora: <b>'+cs.filter(function(c){return c.aguarda}).length+'</b></div><label>Últimos registros</label>'+(ult||'<small>Nada registrado neste mês ainda.</small>');
+  var t=0;try{t=+localStorage.getItem(KBK)||0}catch(e){}
+  $('bkInfo').textContent=t?'Último backup: '+dbr(iso(new Date(t))):'Nenhum backup feito ainda.';
+  $('bkAviso').textContent=(cs.length&&(!t||Date.now()-t>30*86400000))?'💾 Faça um backup dos clientes (no fim da página, em Backup e ajustes).':''}
+var KEYS=[KE,KC,KL,KCAL,'avisoleitura_texto_v3','avisoleitura_cobranca_v1','avisoleitura_auto_v1'];
+function exportar(){var d={};KEYS.forEach(function(k){try{var v=localStorage.getItem(k);if(v!==null)d[k]=v}catch(e){}});
+  var js=JSON.stringify({app:'avisoleitura',v:1,data:d}),nm='backup-aviso-leitura-'+iso(new Date())+'.json';
+  try{var f=new File([js],nm,{type:'application/json'});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).then(function(){try{localStorage.setItem(KBK,String(Date.now()))}catch(e){}resumoUI()}).catch(function(){});return}}catch(er){}
+  $('bkTxt').value=js;try{localStorage.setItem(KBK,String(Date.now()))}catch(e){}resumoUI();alert('Não consegui abrir o compartilhar. O backup foi colocado na caixa de texto: copie e guarde em um lugar seguro.')}
+function aplicaBackup(txt){var o;try{o=JSON.parse(txt)}catch(e){alert('Arquivo inválido.');return}
+  if(!o||o.app!=='avisoleitura'||!o.data){alert('Este arquivo não é um backup do Aviso de Leitura.');return}
+  if(!confirm('Substituir os dados deste aparelho pelo backup? As fotos guardadas não entram no backup.'))return;
+  Object.keys(o.data).forEach(function(k){if(KEYS.indexOf(k)>-1)try{localStorage.setItem(k,o.data[k])}catch(e){}});
+  alert('Backup restaurado.');location.reload()}
+function importar(inp){var f=inp.files&&inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){aplicaBackup(r.result)};r.readAsText(f)}
+function importarTxt(){aplicaBackup($('bkTxt').value)}
+function aplicaZoom(z){var m=document.querySelector&&document.querySelector('main');if(m)m.style.zoom=z}
+function zoomLetras(d){var z=1;try{z=parseFloat(localStorage.getItem('avisoleitura_zoom'))||1}catch(e){}z=Math.min(1.2,Math.max(0.8,Math.round((z+d)*100)/100));try{localStorage.setItem('avisoleitura_zoom',String(z))}catch(e){}aplicaZoom(z)}
 function mudouData(){
   var novo=textoData($('data').value||iso(new Date())),a=$('aviso');
   if(ultData&&a.value.indexOf(ultData)>-1)a.value=a.value.split(ultData).join(novo);
@@ -485,7 +563,7 @@ function init(){
   $('aviso').value=base.split('{data}').join(ultData);
   migraCal();autoAvanca();
   gerar();
-  lista();calUI();$('autoMes').checked=autoOn();$('cobTxt').value=cobTxt();if(standalone())$('btnInst').style.display='none';fotosCarregar();
+  lista();calUI();$('autoMes').checked=autoOn();$('cobTxt').value=cobTxt();if(standalone())$('btnInst').style.display='none';fotosCarregar();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}var zz=1;try{zz=parseFloat(localStorage.getItem('avisoleitura_zoom'))||1}catch(e){}aplicaZoom(zz);
 }
 init();
 </script>
