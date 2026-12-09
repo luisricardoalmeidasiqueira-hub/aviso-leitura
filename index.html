@@ -72,6 +72,10 @@ header h1{font-size:17px}
 .cli b{font-size:14px}
 small{font-size:12px}
 summary{font-size:14.5px}
+input[type=search]{width:100%;padding:8px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit;font-size:14px;-webkit-appearance:none;appearance:none}
+.cli.c2{flex-direction:column;align-items:stretch;gap:6px}
+.cli.c2 .acoes{display:flex;gap:6px;justify-content:space-between}
+.cli.c2 .acoes button,.cli.c2 .acoes a{flex:1;text-align:center;padding:7px 0;font-size:17px}
 </style>
 <link rel="apple-touch-icon" href="icone.png">
 <link rel="icon" href="icone.png">
@@ -82,7 +86,7 @@ summary{font-size:14.5px}
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
-<header><h1>⚡ Aviso de Leitura</h1><button id="upd" onclick="atualizar()">🔄 v2.9</button></header>
+<header><h1>⚡ Aviso de Leitura</h1><button id="upd" onclick="atualizar()">🔄 v2.10</button></header>
 <main>
 <div id="fest" class="card">🎄 Boas festas e Feliz Ano Novo! 🎆</div>
 
@@ -143,10 +147,10 @@ summary{font-size:14.5px}
 </details></details>
 <div class="card">
 <label>📋 Clientes por etapa</label>
-<input id="busca" type="search" placeholder="🔍 Buscar cliente (endereço, nome ou telefone)" oninput="buscar(this.value)" style="margin:6px 0 8px">
+<input id="busca" type="search" placeholder="Buscar por endereço, nome ou telefone" oninput="buscar(this.value)" style="margin:6px 0 8px">
 <div id="listaBox"></div>
 <button class="btn sec" onclick="reagendarPassados()">🔁 Passar quem já foi para o próximo mês</button>
-<small style="color:var(--mut)">💬 enviar · 📷 foto · 📤 compartilhar contato · ✏️ editar · 🔁 próximo mês · 🗑 excluir</small>
+<small style="color:var(--mut)">💬 enviar · 📷 foto · 📤 compartilhar contato · ✏️ editar · 🔁 próximo mês · 🗑 excluir cliente · 🚮 excluir etapa inteira</small>
 <label style="display:flex;gap:8px;align-items:center;color:var(--tx);font-size:14px"><input type="checkbox" id="autoMes" onchange="salvarAuto()" style="width:auto"> Passar a etapa para o próximo mês assim que todos forem avisados</label>
 </div>
 <details class="card"><summary><b>📆 Calendário de leituras</b></summary>
@@ -489,7 +493,7 @@ function statusEtapa(e,cs){var l=cs.filter(function(c){return c.eid===e.id&&!c.s
   if(l.length&&l.every(function(c){return c.env===e.data}))return '<small>✓ Todos avisados</small> <button class="chip" onclick="reenviar('+e.id+')">↩ reenviar</button>';
   return ''}
 function linhaCli(c,e){var ok=e.data&&c.env===e.data;
-  return '<div class="cli"'+(c.sem?' style="opacity:.6"':'')+'><div><b>'+esc(c.nome||c.fone)+'</b><br><small>'+esc(c.fone)+(BUSCA?' · Etapa '+esc(e.nome):'')+'</small> '+(c.sem?'<button class="chip" onclick="semAviso('+c.id+')">🚫 sem aviso</button>':'<button class="chip" onclick="alternaEnv('+c.id+')">'+(ok?'✓ enviado':'○ pendente')+'</button>')+'</div><div class="acoes"><a href="'+waUrl(c,e)+'" onclick="marcar('+c.id+')">💬</a><button onclick="fotoDe('+c.id+')">📷</button>'+(FOTOS[c.id]?'<button onclick="fotoVer('+c.id+')">🖼</button>':'')+'<button onclick="compartilharCli('+c.id+')">📤</button><button onclick="editarCli('+c.id+')">✏️</button><button onclick="excluirCli('+c.id+')">🗑</button></div></div>'}
+  return '<div class="cli c2"'+(c.sem?' style="opacity:.6"':'')+'><div><b>'+esc(c.nome||c.fone)+'</b><br><small>'+esc(c.fone)+(BUSCA?' · Etapa '+esc(e.nome):'')+'</small> '+(c.sem?'<button class="chip" onclick="semAviso('+c.id+')">🚫 sem aviso</button>':'<button class="chip" onclick="alternaEnv('+c.id+')">'+(ok?'✓ enviado':'○ pendente')+'</button>')+'</div><div class="acoes"><a href="'+waUrl(c,e)+'" onclick="marcar('+c.id+')">💬</a><button onclick="fotoDe('+c.id+')">📷</button>'+(FOTOS[c.id]?'<button onclick="fotoVer('+c.id+')">🖼</button>':'')+'<button onclick="compartilharCli('+c.id+')">📤</button><button onclick="editarCli('+c.id+')">✏️</button><button onclick="excluirCli('+c.id+')">🗑</button></div></div>'}
 function hojeUI(cs,E){var hj=cs.filter(function(c){return pend(c,E)}),d0=new Date();d0.setHours(0,0,0,0);
   var hoje=lerK(KL).filter(function(x){return x.k==='aviso'&&x.t>=d0.getTime()}).length;
   var s='<h2>'+(hj.length?'📣 '+hj.length+' para enviar':'✅ Nenhum aviso pendente')+' <small style="font-weight:400;color:var(--mut)">· hoje: '+hoje+' enviado(s)</small></h2>';
@@ -506,7 +510,7 @@ function lista(){var es=lerK(KE),cs=lerK(KC),E=mapaE(es),s='',q=BUSCA.trim().toL
     s=r.length?r.map(function(c){return linhaCli(c,E[c.eid])}).join(''):'<small>Nenhum cliente encontrado.</small>'}
   else{var ord=es.slice().sort(function(a,b){return (parseInt(etapaNum(a.nome),10)||999)-(parseInt(etapaNum(b.nome),10)||999)});
     ord.forEach(function(e){var l0=cs.filter(function(c){return c.eid===e.id}),l1=l0.filter(function(c){return !c.sem}),k0=l1.filter(function(c){return e.data&&c.env===e.data}).length;
-      s+='<details class="et" ontoggle="abre('+e.id+',this.open)"'+(ABERTAS[e.id]?' open':'')+'><summary><b>Etapa '+esc(e.nome)+'</b> <span style="color:var(--mut)">· '+(e.data?br(e.data):'sem data')+' · '+k0+'/'+l1.length+' ✓</span></summary><div class="eh"><input class="dt" type="date" value="'+(e.data||'')+'" onchange="setDataEtapa('+e.id+',this.value)"><div class="acoes"><button onclick="mesEtapa('+e.id+')">🔁</button><button onclick="excluirEtapa('+e.id+')">🗑</button></div></div>'+statusEtapa(e,cs);
+      s+='<details class="et" ontoggle="abre('+e.id+',this.open)"'+(ABERTAS[e.id]?' open':'')+'><summary><b>Etapa '+esc(e.nome)+'</b> <span style="color:var(--mut)">· '+(e.data?br(e.data):'sem data')+' · '+k0+'/'+l1.length+' ✓</span></summary><div class="eh"><input class="dt" type="date" value="'+(e.data||'')+'" onchange="setDataEtapa('+e.id+',this.value)"><div class="acoes"><button onclick="mesEtapa('+e.id+')">🔁</button><button onclick="excluirEtapa('+e.id+')">🚮</button></div></div>'+statusEtapa(e,cs);
       l0.forEach(function(c){s+=linhaCli(c,e)});s+='</details>'})}
   $('listaBox').innerHTML=s||'<small>Nenhum cliente salvo ainda.</small>';
   cobUI();resumoUI()}
