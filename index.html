@@ -86,7 +86,7 @@ input[type=search]{width:100%;padding:8px;border:1px solid var(--bd);border-radi
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
-<header><h1>⚡ Aviso de Leitura</h1><button id="upd" onclick="atualizar()">🔄 v2.10</button></header>
+<header><h1>⚡ Aviso de Leitura</h1><button id="upd" onclick="atualizar()">🔄 v2.11</button></header>
 <main>
 <div id="fest" class="card">🎄 Boas festas e Feliz Ano Novo! 🎆</div>
 
@@ -149,9 +149,12 @@ input[type=search]{width:100%;padding:8px;border:1px solid var(--bd);border-radi
 <label>📋 Clientes por etapa</label>
 <input id="busca" type="search" placeholder="Buscar por endereço, nome ou telefone" oninput="buscar(this.value)" style="margin:6px 0 8px">
 <div id="listaBox"></div>
-<button class="btn sec" onclick="reagendarPassados()">🔁 Passar quem já foi para o próximo mês</button>
+<details style="margin-top:8px"><summary><small>ℹ️ Legenda e opções</small></summary>
 <small style="color:var(--mut)">💬 enviar · 📷 foto · 📤 compartilhar contato · ✏️ editar · 🔁 próximo mês · 🗑 excluir cliente · 🚮 excluir etapa inteira</small>
 <label style="display:flex;gap:8px;align-items:center;color:var(--tx);font-size:14px"><input type="checkbox" id="autoMes" onchange="salvarAuto()" style="width:auto"> Passar a etapa para o próximo mês assim que todos forem avisados</label>
+<small style="color:var(--mut)">O app já passa a etapa sozinho quando todos são avisados (com a opção acima marcada) e no dia seguinte à leitura. O botão abaixo força a troca de todas as etapas que já passaram.</small>
+<button class="btn sec" onclick="reagendarPassados()">🔁 Passar quem já foi para o próximo mês</button>
+</details>
 </div>
 <details class="card"><summary><b>📆 Calendário de leituras</b></summary>
 <p id="calInfo" style="color:var(--mut)"></p>
