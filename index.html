@@ -86,7 +86,7 @@ input[type=search]{width:100%;padding:8px;border:1px solid var(--bd);border-radi
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
-<header><h1>⚡ Aviso de Leitura</h1><button id="upd" onclick="atualizar()">🔄 v2.11</button></header>
+<header><h1>⚡ Aviso de Leitura</h1><button id="upd" onclick="atualizar()">🔄 v2.13</button></header>
 <main>
 <div id="fest" class="card">🎄 Boas festas e Feliz Ano Novo! 🎆</div>
 
@@ -416,7 +416,8 @@ function fotoVer(id){idb(function(db){if(!db)return;var q=db.transaction('f').ob
 function fotoCompart(){if(!fotoBlobAtual)return;var a=new File([fotoBlobAtual],'leitura.jpg',{type:'image/jpeg'});
   if(navigator.canShare&&navigator.canShare({files:[a]}))navigator.share({files:[a]}).catch(function(){});else alert('Segure o dedo na foto e escolha Salvar.')}
 function fotosUI(cs,E){var l=cs.filter(function(c){return FOTOS[c.id]});$('fotosN').textContent=l.length;
-  $('fotosBox').innerHTML=l.length?l.map(function(c){var e=E[c.eid];return '<div class="cli"><div><b>'+esc(c.nome||c.fone)+'</b><br><small>'+(e?'Etapa '+esc(e.nome):'')+'</small></div><div class="acoes"><button onclick="fotoVer('+c.id+')">🖼</button><button onclick="digitada('+c.id+')" style="font-size:14px">✔ digitada</button></div></div>'}).join(''):'<small>Nenhuma foto guardada. Ao marcar ✅ foto recebida, ela fica aqui até você digitar a leitura.</small>'}
+  $('fotosBox').innerHTML=l.length?l.map(function(c){var e=E[c.eid];return '<div class="cli"><div><b>'+esc(c.nome||c.fone)+'</b><br><small>'+(e?'Etapa '+esc(e.nome):'')+'</small></div><div class="acoes"><button onclick="fotoVer('+c.id+')">🖼</button><button onclick="fotoEnviar('+c.id+')">📤</button><button onclick="digitada('+c.id+')" style="font-size:14px">✔ digitada</button></div></div>'}).join(''):'<small>Nenhuma foto guardada. Ao marcar ✅ foto recebida, ela fica aqui até você digitar a leitura.</small>';
+  if(l.length>1)$('fotosBox').innerHTML='<button class="btn sec" onclick="fotosEnviarTodas()">📤 Compartilhar todas ('+l.length+')</button>'+$('fotosBox').innerHTML}
 function digitada(id){if(!confirm('Já digitou esta leitura? A foto será apagada do app para liberar espaço.'))return;
   idb(function(db){if(!db)return;var t=db.transaction('f','readwrite');t.objectStore('f').delete(id);t.oncomplete=function(){delete FOTOS[id];$('fotoBox').style.display='none';lista()}})}
 function fotoApagar(){if(fotoIdAtual)digitada(fotoIdAtual)}
@@ -536,7 +537,7 @@ function resumoUI(){var l=lerK(KL),d=new Date(),m0=new Date(d.getFullYear(),d.ge
   $('resumoBox').innerHTML='<div>📨 Avisos enviados: <b>'+n('aviso')+'</b></div><div>📷 Fotos recebidas: <b>'+n('foto')+'</b></div><div>✅ Já tinham a foto: <b>'+n('ja')+'</b></div><div>🔔 Cobranças: <b>'+n('cobranca')+'</b></div><div>⏳ Aguardando foto agora: <b>'+cs.filter(function(c){return c.aguarda}).length+'</b></div><label>Últimos registros</label>'+(ult||'<small>Nada registrado neste mês ainda.</small>');
   var t=0;try{t=+localStorage.getItem(KBK)||0}catch(e){}
   $('bkInfo').textContent=t?'Último backup: '+dbr(iso(new Date(t))):'Nenhum backup feito ainda.';
-  $('bkAviso').textContent=(cs.length&&(!t||Date.now()-t>30*86400000))?'💾 Faça um backup dos clientes (no fim da página, em Backup e ajustes).':''}
+  $('bkAviso').textContent=''}
 var KEYS=[KE,KC,KL,KCAL,'avisoleitura_texto_v3','avisoleitura_cobranca_v1','avisoleitura_auto_v1'];
 function exportar(){var d={};KEYS.forEach(function(k){try{var v=localStorage.getItem(k);if(v!==null)d[k]=v}catch(e){}});
   var js=JSON.stringify({app:'avisoleitura',v:1,data:d}),nm='backup-aviso-leitura-'+iso(new Date())+'.json';
@@ -552,6 +553,14 @@ function importar(inp){var f=inp.files&&inp.files[0];if(!f)return;var r=new File
 function importarTxt(){aplicaBackup($('bkTxt').value)}
 function aplicaZoom(z){var m=document.querySelector&&document.querySelector('main');if(m)m.style.zoom=z}
 function zoomLetras(d){var z=1;try{z=parseFloat(localStorage.getItem('avisoleitura_zoom'))||1}catch(e){}z=Math.min(1.2,Math.max(0.8,Math.round((z+d)*100)/100));try{localStorage.setItem('avisoleitura_zoom',String(z))}catch(e){}aplicaZoom(z)}
+function fotosBlobs(ids,cb){idb(function(db){if(!db){cb([]);return}var st=db.transaction('f').objectStore('f'),out=[],i=0;
+  (function nx(){if(i>=ids.length){db.close();cb(out);return}var id=ids[i++],q=st.get(id);q.onsuccess=function(){if(q.result)out.push({id:id,blob:q.result.blob});nx()};q.onerror=nx})()})}
+function fotosEnviar(ids){fotosBlobs(ids,function(r){if(!r.length)return;var cs=lerK(KC);
+  var fl=r.map(function(x){var c=cs.filter(function(k){return k.id===x.id})[0],nm=((c&&(c.nome||c.fone))||'leitura').replace(/[\\\/:*?"<>|]+/g,'').trim()||'leitura';return new File([x.blob],nm+'.jpg',{type:'image/jpeg'})});
+  if(navigator.canShare&&navigator.canShare({files:fl}))navigator.share({files:fl}).catch(function(){});
+  else alert('Este aparelho não deixa compartilhar a foto direto. Abra a foto no 🖼 e segure o dedo nela para salvar.')})}
+function fotoEnviar(id){fotosEnviar([id])}
+function fotosEnviarTodas(){fotosEnviar(Object.keys(FOTOS).map(Number))}
 function mudouData(){
   var novo=textoData($('data').value||iso(new Date())),a=$('aviso');
   if(ultData&&a.value.indexOf(ultData)>-1)a.value=a.value.split(ultData).join(novo);
