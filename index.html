@@ -86,7 +86,7 @@ input[type=search]{width:100%;padding:8px;border:1px solid var(--bd);border-radi
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
-<header><h1>⚡ Aviso de Leitura</h1><button id="upd" onclick="atualizar()">🔄 v2.13</button></header>
+<header><h1>⚡ Aviso de Leitura</h1><button id="upd" onclick="atualizar()">🔄 v2.14</button></header>
 <main>
 <div id="fest" class="card">🎄 Boas festas e Feliz Ano Novo! 🎆</div>
 
@@ -111,10 +111,7 @@ input[type=search]{width:100%;padding:8px;border:1px solid var(--bd);border-radi
 <label for="nome">Nome do cliente (opcional)</label>
 <input type="text" id="nome" placeholder="Ex.: Maria" oninput="gerar()">
 <label for="fone">WhatsApp do cliente (DDD + número)</label>
-<input type="text" id="fone" inputmode="tel" placeholder="Ex.: 19 99999-9999" oninput="atualizaWa()" onchange="this.value=fmtFone(this.value);atualizaWa()">
-<button class="btn sec" type="button" id="bContato" onclick="pegarContato()" style="display:none">👤 Puxar contato do telefone</button>
-<button class="btn sec" type="button" onclick="colarNumero()">📋 Colar número copiado</button>
-<div id="cMsg" style="font-size:13px;margin-top:6px;color:#ffb74d;display:none"></div>
+<input type="text" id="fone" inputmode="tel" placeholder="Ex.: 19 99999-9999" oninput="atualizaWa()">
 <div class="r2"><div><label for="etapa">Etapa</label>
 <input type="text" id="etapa" list="listaEt" placeholder="Ex.: 1" oninput="etapaDigitou()"></div>
 <div><label for="data">Data da leitura</label>
@@ -135,8 +132,8 @@ input[type=search]{width:100%;padding:8px;border:1px solid var(--bd);border-radi
 <div class="ic">
 <button class="btn" onclick="compartilhar()" title="Enviar / compartilhar">📤</button>
 <button class="btn sec" onclick="copiar()" title="Copiar texto">📋</button>
-<a class="btn sec" id="wa" href="#" onclick="if(arq)st('Anexe a foto no WhatsApp.')" title="Abrir no WhatsApp do cliente">💬</a>
-<a class="btn sec" id="wa2" href="#" target="_blank" rel="noopener" title="Se o 💬 não abrir, use este">🔗</a>
+<a class="btn sec" id="wa" href="#" onclick="if(!$('data').value){alert('Digite a etapa para preencher a data da leitura, que vem do calendário.');return false}if(arq)st('Anexe a foto no WhatsApp.')" title="Abrir no WhatsApp do cliente">💬</a>
+<a class="btn sec" id="wa2" href="#" target="_blank" rel="noopener" onclick="if(!$('data').value){alert('Digite a etapa para preencher a data da leitura, que vem do calendário.');return false}" title="Se o 💬 não abrir, use este">🔗</a>
 </div>
 <small style="display:block;text-align:center;margin-top:8px">📤 compartilhar · 📋 copiar · 💬 WhatsApp · 🔗 se o 💬 não abrir</small>
 <p id="st"></p>
@@ -206,6 +203,7 @@ function $(i){return document.getElementById(i)}
 function saudacao(){var h=new Date().getHours();return h<12?'Bom dia':(h<18?'Boa tarde':'Boa noite')}
 function iso(d){var m=('0'+(d.getMonth()+1)).slice(-2),dd=('0'+d.getDate()).slice(-2);return d.getFullYear()+'-'+m+'-'+dd}
 function textoData(v){
+  if(!v)return '[data da leitura]';
   var p=v.split('-'),d=new Date(+p[0],+p[1]-1,+p[2]);
   var t=new Date();t.setHours(0,0,0,0);
   var dif=Math.round((d-t)/86400000);
@@ -216,7 +214,6 @@ function textoData(v){
 }
 function gerar(){
   var nome=$('nome').value.trim();
-  var td=textoData($('data').value||iso(new Date()));
   var av=$('aviso').value;
   var corpo=av.trim();
   var m=saudacao()+(nome?', '+nome:'')+'! '+corpo;
@@ -233,6 +230,7 @@ function fotoSel(inp){
 }
 function st(t){$('st').textContent=t;setTimeout(function(){$('st').textContent=''},3500)}
 async function compartilhar(){
+  if(!$('data').value){alert('Digite a etapa para preencher a data da leitura, que vem do calendário.');return}
   var txt=$('msg').textContent;
   try{
     if(arq&&navigator.canShare&&navigator.canShare({files:[arq]})){
@@ -244,6 +242,7 @@ async function compartilhar(){
   copiar();
 }
 function copiar(){
+  if(!$('data').value){alert('Digite a etapa para preencher a data da leitura, que vem do calendário.');return}
   var txt=$('msg').textContent;
   var ok=function(){st('Texto copiado!')},ruim=function(){
     var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();ta.setSelectionRange(0,99999);
@@ -278,50 +277,6 @@ function msgCli(c,e){
   return m;
 }
 function waUrl(c,e){var n=limpa(c.fone);return 'whatsapp://send?'+(n?'phone='+n+'&':'')+'text='+encodeURIComponent(msgCli(c,e))}
-function fmtFone(v){
-  var t=(v||'').replace(/\D/g,'');
-  if(t.length>11&&t.indexOf('55')===0)t=t.slice(2);
-  t=t.replace(/^0+/,'');
-  if(t.length===11)return t.slice(0,2)+' '+t.slice(2,7)+'-'+t.slice(7);
-  if(t.length===10)return t.slice(0,2)+' '+t.slice(2,6)+'-'+t.slice(6);
-  return v;
-}
-function colarNumero(){
-  cMsg('');
-  if(!navigator.clipboard||!navigator.clipboard.readText){cMsg('Segure o dedo no campo do WhatsApp e escolha Colar.');return}
-  navigator.clipboard.readText().then(function(t){
-    t=(t||'').trim();
-    var tel=fmtFone(t);
-    if(!/\d{8}/.test(t.replace(/\D/g,''))){cMsg('Não achei um número copiado. Copie o número na agenda e tente de novo.');return}
-    $('fone').value=tel;
-    var m=t.match(/[A-Za-zÀ-ú]{2,}/);
-    if(m&&!$('nome').value.trim())$('nome').value=m[0];
-    gerar();atualizaWa();cMsg('Número colado!',true);
-  }).catch(function(){cMsg('Não consegui ler. Segure o dedo no campo do WhatsApp e escolha Colar.')});
-}
-(function(){try{if(navigator.contacts&&navigator.contacts.select&&window.ContactsManager)document.addEventListener("DOMContentLoaded",function(){$("bContato").style.display="block"})}catch(e){}})();
-function cMsg(t,ok){var d=$('cMsg');d.textContent=t;d.style.color=ok?'#66bb6a':'#ffb74d';d.style.display=t?'block':'none'}
-function pegarContato(){
-  cMsg('');
-  var ua=navigator.userAgent||'';
-  if(!window.isSecureContext){cMsg('Abra o app pelo link https (não por arquivo).');return}
-  if(!('contacts' in navigator)||!navigator.contacts||!navigator.contacts.select){
-    var why=/iPhone|iPad|iPod/.test(ua)?'iPhone/Safari não permite isso.':/wv\)|FBAN|FBAV|Instagram|WhatsApp/i.test(ua)?'Você está num navegador interno (WhatsApp/Instagram etc). Abra o link no Chrome.':/Firefox/.test(ua)?'Firefox não permite isso. Use o Chrome.':'Este navegador não libera a agenda. Use o Chrome no Android.';
-    cMsg('Não deu: '+why);return}
-  navigator.contacts.select(['name','tel'],{multiple:false}).then(function(r){
-    if(!r||!r.length){cMsg('Nenhum contato escolhido.');return}
-    var c=r[0],nm=(c.name&&c.name[0]||'').trim().split(/\s+/)[0];
-    var tel=(c.tel&&c.tel[0]||'').replace(/\D/g,'');
-    if(tel.length>11&&tel.indexOf('55')===0)tel=tel.slice(2);
-    tel=tel.replace(/^0+/,'');
-    if(tel.length===11)tel=tel.slice(0,2)+' '+tel.slice(2,7)+'-'+tel.slice(7);
-    else if(tel.length===10)tel=tel.slice(0,2)+' '+tel.slice(2,6)+'-'+tel.slice(6);
-    if(nm)$('nome').value=nm;
-    if(tel)$('fone').value=tel;
-    gerar();atualizaWa();
-    cMsg(tel?'Contato carregado!':'Esse contato não tem telefone.',!!tel);
-  }).catch(function(e){cMsg('Erro ao abrir a agenda: '+(e&&e.name||'')+' '+(e&&e.message||''))});
-}
 function salvarCli(){
   var n=$('nome').value.trim(),f=$('fone').value.trim(),en=$('etapa').value.trim();
   if(!n&&!f){st('Preencha o nome ou o WhatsApp.');return}
@@ -609,7 +564,7 @@ function fotosEnviar(ids){fotosBlobs(ids,function(r){if(!r.length)return;var cs=
 function fotoEnviar(id){fotosEnviar([id])}
 function fotosEnviarTodas(){fotosEnviar(Object.keys(FOTOS).map(Number))}
 function mudouData(){
-  var novo=textoData($('data').value||iso(new Date())),a=$('aviso');
+  var novo=textoData($('data').value),a=$('aviso');
   if(ultData&&a.value.indexOf(ultData)>-1)a.value=a.value.split(ultData).join(novo);
   else a.value=a.value.trim()+' Leitura: '+novo+'.';
   ultData=novo;gerar();
@@ -619,7 +574,7 @@ function init(){
   $('sauda').textContent=saudacao()+'! 👋';
   $('hoje').textContent='Hoje é '+dias[d.getDay()]+', '+('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();
   if(d.getMonth()===11)$('fest').style.display='block';
-  var am=new Date();am.setDate(am.getDate()+1);$('data').value=iso(am);
+  $('data').value='';
   ultData=textoData($('data').value);
   var base=$('aviso').value;
   try{var s=localStorage.getItem('avisoleitura_texto_v3');if(s)base=s}catch(e){}
@@ -629,20 +584,6 @@ function init(){
   lista();calUI();$('autoMes').checked=autoOn();$('cobTxt').value=cobTxt();if(standalone())$('btnInst').style.display='none';fotosCarregar();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}var zz=1;try{zz=parseFloat(localStorage.getItem('avisoleitura_zoom'))||1}catch(e){}aplicaZoom(zz);
 }
 init();
-var DIAINI=iso(new Date());
-function virouDia(){
-  if(iso(new Date())===DIAINI)return;
-  DIAINI=iso(new Date());
-  var d=new Date();
-  $('hoje').textContent='Hoje é '+dias[d.getDay()]+', '+('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();
-  $('sauda').textContent=saudacao()+'! 👋';
-  try{autoAvanca()}catch(e){}
-  if(!$('etapa').value.trim()){var am=new Date();am.setDate(am.getDate()+1);$('data').value=iso(am);mudouData()}
-  else gerar();
-  try{lista()}catch(e){}
-}
-document.addEventListener('visibilitychange',function(){if(!document.hidden)virouDia()});
-window.addEventListener('focus',virouDia);
 </script>
 </body>
 </html>
