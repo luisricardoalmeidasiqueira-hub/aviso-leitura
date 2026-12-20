@@ -629,6 +629,20 @@ function init(){
   lista();calUI();$('autoMes').checked=autoOn();$('cobTxt').value=cobTxt();if(standalone())$('btnInst').style.display='none';fotosCarregar();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}var zz=1;try{zz=parseFloat(localStorage.getItem('avisoleitura_zoom'))||1}catch(e){}aplicaZoom(zz);
 }
 init();
+var DIAINI=iso(new Date());
+function virouDia(){
+  if(iso(new Date())===DIAINI)return;
+  DIAINI=iso(new Date());
+  var d=new Date();
+  $('hoje').textContent='Hoje é '+dias[d.getDay()]+', '+('0'+d.getDate()).slice(-2)+'/'+('0'+(d.getMonth()+1)).slice(-2)+'/'+d.getFullYear();
+  $('sauda').textContent=saudacao()+'! 👋';
+  try{autoAvanca()}catch(e){}
+  if(!$('etapa').value.trim()){var am=new Date();am.setDate(am.getDate()+1);$('data').value=iso(am);mudouData()}
+  else gerar();
+  try{lista()}catch(e){}
+}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)virouDia()});
+window.addEventListener('focus',virouDia);
 </script>
 </body>
 </html>
